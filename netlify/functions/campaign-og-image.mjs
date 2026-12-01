@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const API_URL = "https://blimp-final-kk2n.onrender.com/api/v1/auth/view-campaign-history";
+const API_URL = "https://blimp-final-3k1j.onrender.com/api/v1/auth/view-campaign-history";
 const W = 1200;
 const H = 630;
 
