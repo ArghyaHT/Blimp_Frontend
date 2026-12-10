@@ -7,6 +7,7 @@ import api from "../../../api/api";
 import { Skeleton } from "@mui/material";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../../utils/toastStyles";
+import { showSuccessModal } from "../../../utils/successModal";
 
 const DraftCampaigns = () => {
 
@@ -61,10 +62,7 @@ const DraftCampaigns = () => {
       });
 
       if (data.code === 200) {
-        toast.success("Draft campaign deleted successfully", {
-          duration: 3000,
-          style: toastStyle,
-        });
+        showSuccessModal("Draft campaign deleted successfully");
 
         setDraftCampaigns((prev) => ({
           ...prev,

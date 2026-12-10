@@ -3,6 +3,7 @@ import style from "./LoginSignup.module.css";
 import { PhoneInput } from "react-international-phone";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 import toast from "react-hot-toast";
 import api from "../../api/api";
 import { ClipLoader } from "react-spinners";
@@ -173,10 +174,7 @@ const LoginSignup = () => {
       const { data } = await api.post("/signup", signupData);
 
       if (data.code === 200) {
-        toast.success("Your account has been created successfully!", {
-          duration: 3000,
-          style: toastStyle,
-        });
+        showSuccessModal("Your account has been created successfully!");
         resetSignupForm();
       } else {
         toast.error(data.message, { duration: 3000, style: toastStyle });
@@ -224,13 +222,13 @@ const LoginSignup = () => {
       const { data } = await api.post("/login", signindata);
 
       if (data.code === 200) {
-        toast.success("You’ve signed in successfully!", {
-          duration: 3000,
-          style: toastStyle,
-        });
+        showSuccessModal("You’ve signed in successfully!");
 
         localStorage.setItem("usersignin", "true");
         localStorage.setItem("userId", data?.data?.userData?.id);
+        if (data?.data?.userData?.token) {
+          localStorage.setItem("token", data.data.userData.token);
+        }
         setIsAuthenticated(true);
         setUserId(data?.data?.userData?.id);
         navigate("/account");

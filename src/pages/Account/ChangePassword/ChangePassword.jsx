@@ -5,6 +5,7 @@ import { useAuth } from "../../../context/AuthContext";
 import api from "../../../api/api";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../../utils/toastStyles";
+import { showSuccessModal } from "../../../utils/successModal";
 import { ClipLoader } from "react-spinners";
 
 const ChangePassword = () => {
@@ -74,7 +75,7 @@ const ChangePassword = () => {
       });
 
       if (data.code === 200) {
-        toast.success(data?.message, { duration: 3000, style: toastStyle });
+        showSuccessModal(data?.message || "Password updated successfully!");
 
         setNewPassword("")
         setConfirmPassword("")

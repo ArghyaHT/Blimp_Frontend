@@ -1,6 +1,7 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import styles from "./ActiveCampaign.module.css";
 import ProgressBar from "../../../components/ProgressBar/ProgressBar";
+import CampaignWithdraw from "../../../components/CampaignWithdraw/CampaignWithdraw";
 import { useNavigate } from "react-router-dom";
 import api from "../../../api/api";
 import { useAuth } from "../../../context/AuthContext";
@@ -17,36 +18,36 @@ const ActiveCampaigns = () => {
     data: {},
   });
 
-  useEffect(() => {
-    if (userId) {
-      const fetchActiveCampaigns = async () => {
-        setActiveCampaigns((prev) => ({ ...prev, loading: true, error: null }));
-        try {
-          const { data } = await api.post("/get-campaigns", {
-            userId: userId,
-          });
+  const fetchActiveCampaigns = useCallback(async () => {
+    setActiveCampaigns((prev) => ({ ...prev, loading: true, error: null }));
+    try {
+      const { data } = await api.post("/get-campaigns", {
+        userId: userId,
+      });
 
-          if (data.code === 200) {
-            setActiveCampaigns({ loading: false, error: null, data });
-          } else {
-            setActiveCampaigns({
-              loading: false,
-              error: data.message,
-              data: {},
-            });
-          }
-        } catch (error) {
-          setActiveCampaigns({
-            loading: false,
-            error: error.message,
-            data: {},
-          });
-        }
-      };
-
-      fetchActiveCampaigns();
+      if (data.code === 200) {
+        setActiveCampaigns({ loading: false, error: null, data });
+      } else {
+        setActiveCampaigns({
+          loading: false,
+          error: data.message,
+          data: {},
+        });
+      }
+    } catch (error) {
+      setActiveCampaigns({
+        loading: false,
+        error: error.message,
+        data: {},
+      });
     }
   }, [userId]);
+
+  useEffect(() => {
+    if (userId) {
+      fetchActiveCampaigns();
+    }
+  }, [userId, fetchActiveCampaigns]);
 
   return activeCampaigns?.loading ? (
     <>
@@ -68,7 +69,7 @@ const ActiveCampaigns = () => {
         );
       })}
     </>
-  ) : activeCampaigns?.data?.data?.campaigns.length > 0 ? (
+  ) : activeCampaigns?.data?.data?.campaigns?.length > 0 ? (
     <>
       {activeCampaigns?.data?.data?.campaigns?.map((item) => {
         return (
@@ -114,7 +115,13 @@ const ActiveCampaigns = () => {
               />
             </div>
 
-            <div>
+            <CampaignWithdraw
+              campaign={item}
+              inputIdPrefix="active-withdraw"
+              onWithdrawSuccess={fetchActiveCampaigns}
+            />
+
+            <div className={styles.actionContainer}>
               <button
                 onClick={() => {
                   window.scrollTo(0, 0);

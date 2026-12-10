@@ -1,0 +1,70 @@
+.withdrawContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+
+  & > p {
+    font-size: var(--font-medium);
+    font-weight: 600;
+  }
+
+  & > small {
+    color: var(--text-secondary);
+    font-size: var(--font-small);
+  }
+}
+
+.withdrawAction {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+
+  & > label {
+    font-size: var(--font-small);
+  }
+
+  & > input {
+    width: 15rem;
+    height: 4rem;
+    padding: 0 1rem;
+    border: 0.1rem solid rgba(142, 142, 142, 1);
+    border-radius: 0.8rem;
+    font-size: var(--font-medium);
+  }
+
+  & > button.withdrawBtn {
+    height: 4rem;
+    padding-inline: 3rem;
+    border: none;
+    border-radius: 3rem;
+    background-color: var(--btn-base-color);
+    color: var(--text-primary);
+    cursor: pointer;
+    font-size: var(--font-medium);
+    font-weight: var(--btn-font-weight);
+
+    &:hover:not(:disabled) {
+      background-color: var(--btn-hover-color);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+  }
+}
+
+@media screen and (min-width: 0px) and (max-width: 430px) {
+  .withdrawAction {
+    flex-direction: column;
+    align-items: stretch;
+
+    & > input {
+      width: 100%;
+    }
+
+    & > button.withdrawBtn {
+      width: 100%;
+    }
+  }
+}

@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { ClipLoader } from "react-spinners";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 import { set, get, del } from "idb-keyval";
 import { useLocation, useNavigate } from "react-router-dom";
 import TiptapEditor from "../../components/Tiptap/TiptapEditor";
@@ -510,7 +511,7 @@ const EditCampaign = () => {
           : isRelaunch
           ? "Campaign relaunched successfully!"
           : data.message;
-        toast.success(successMsg, { duration: 3000, style: toastStyle });
+        showSuccessModal(successMsg);
         navigate(isDraft ? "/account/draft-campaigns" : "/account/active-campaigns");
       } else if (data.code === 400) {
         toast.error(data.message, { duration: 3000, style: toastStyle });

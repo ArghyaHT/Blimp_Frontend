@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import { ClipLoader } from "react-spinners";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 import { set, get, del } from "idb-keyval";
 import { useNavigate } from "react-router-dom";
 import TiptapEditor from "../../components/Tiptap/TiptapEditor";
@@ -547,7 +548,7 @@ const StartCampaign = () => {
         keysToRemove.forEach((key) => localStorage.removeItem(key));
         await del("bannerImage");
         await del("campaignImages");
-        toast.success(isDraft ? "Campaign saved as draft!" : data.message, { duration: 3000, style: toastStyle });
+        showSuccessModal(isDraft ? "Campaign saved as draft!" : data.message);
         navigate(isDraft ? "/account/draft-campaigns" : "/account/active-campaigns");
       } else if (data.code === 400) {
         toast.error(data.message, { duration: 3000, style: toastStyle });
@@ -776,10 +777,7 @@ const StartCampaign = () => {
         return;
       }
 
-      toast.success("Your account has been created successfully!", {
-        duration: 3000,
-        style: toastStyle,
-      });
+      showSuccessModal("Your account has been created successfully!");
 
       // --- AUTO LOGIN AFTER SIGNUP ---
       const loginPayload = {

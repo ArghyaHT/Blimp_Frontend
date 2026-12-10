@@ -31,14 +31,19 @@ const ProgressBar = ({
   );
 
   // Dynamic percentage calculated everywhere
-  const calculatedPercentage =
-    cleanTarget > 0
-      ? Math.round((cleanRaised / cleanTarget) * 100)
-      : percentageAchieved !== undefined &&
-        percentageAchieved !== null &&
-        !isNaN(percentageAchieved)
+  const calculatedPercentage = Math.min(
+    100,
+    Math.max(
+      0,
+      cleanTarget > 0
+        ? Math.round((cleanRaised / cleanTarget) * 100)
+        : percentageAchieved !== undefined &&
+          percentageAchieved !== null &&
+          !isNaN(percentageAchieved)
         ? Math.round(Number(percentageAchieved))
-        : 0;
+        : 0
+    )
+  );
 
   const hasSymbol = Boolean(symbol && symbol.trim());
   const displayCurrency = !hasSymbol && currency ? currency.toUpperCase() : "";

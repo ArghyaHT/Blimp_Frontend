@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import style from "./ForgetChangedPassword.module.css";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 import api from "../../api/api";
 import { ClipLoader } from "react-spinners";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -64,10 +65,7 @@ const ForgetChangedPassword = () => {
       });
 
       if (data.code === 200) {
-        toast.success(data.message, {
-          duration: 3000,
-          style: toastStyle,
-        });
+        showSuccessModal(data.message);
         navigate("/login-signup");
       } else {
         toast.error(data.message, { duration: 3000, style: toastStyle });

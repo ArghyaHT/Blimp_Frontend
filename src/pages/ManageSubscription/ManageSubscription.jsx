@@ -3,6 +3,7 @@ import style from "./ManageSubscription.module.css";
 import api from "../../api/api";
 import { useAuth } from "../../context/AuthContext";
 import toast from "react-hot-toast";
+import { showSuccessModal } from "../../utils/successModal";
 import { SearchIcon } from "../../icons";
 import VerifiedBadge from "../../components/VerifiedBadge/VerifiedBadge";
 import { isVerifiedCampaign } from "../../utils/campaignUtils";
@@ -77,7 +78,7 @@ const ManageSubscription = () => {
 
       const resData = response.data;
       if (resData?.code === 200) {
-        toast.success("Subscription paused successfully");
+        showSuccessModal("Subscription paused successfully");
         setSubscriptions((prev) =>
           prev.map((item) =>
             item.id === sub.id ? { ...item, subscription_status: "paused" } : item
@@ -109,7 +110,7 @@ const ManageSubscription = () => {
 
       const resData = response.data;
       if (resData?.code === 200) {
-        toast.success("Subscription resumed successfully");
+        showSuccessModal("Subscription resumed successfully");
         setSubscriptions((prev) =>
           prev.map((item) =>
             item.id === sub.id ? { ...item, subscription_status: "active" } : item
@@ -150,7 +151,7 @@ const ManageSubscription = () => {
 
       const resData = response.data;
       if (resData?.code === 200) {
-        toast.success("Subscription cancelled successfully");
+        showSuccessModal("Subscription cancelled successfully");
         setSubscriptions((prev) =>
           prev.map((item) =>
             item.id === sub.id

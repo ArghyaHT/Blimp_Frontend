@@ -15,6 +15,7 @@ import "react-range-slider-input/dist/style.css";
 import Switch from "react-switch";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/api";
+import { showSuccessModal } from "../../utils/successModal";
 
 const CheckOutPage = () => {
   const { user } = useAuth();
@@ -178,9 +179,14 @@ const CheckOutPage = () => {
       console.log("Verify Donation Response:", result);
 
       if (result?.code === 200) {
-        alert("Donation successful!");
-        window.scrollTo(0, 0);
-        navigate("/");
+        showSuccessModal("Donation successful!", {
+          title: "Thank You!",
+          buttonText: "Done",
+          onClose: () => {
+            window.scrollTo(0, 0);
+            navigate("/");
+          },
+        });
       } else {
         alert(result?.message || "Payment verification failed. If money was deducted, status will update shortly.");
       }
@@ -209,9 +215,17 @@ const CheckOutPage = () => {
       console.log("Verify Subscription Response:", result);
 
       if (result?.code === 200) {
-        alert("Monthly Subscription successful! Thank you for your recurring support.");
-        window.scrollTo(0, 0);
-        navigate("/");
+        showSuccessModal(
+          "Monthly Subscription successful! Thank you for your recurring support.",
+          {
+            title: "Subscription Active!",
+            buttonText: "Done",
+            onClose: () => {
+              window.scrollTo(0, 0);
+              navigate("/");
+            },
+          }
+        );
       } else {
         alert(result?.message || "Subscription verification failed. If money was deducted, status will update shortly.");
       }
@@ -317,9 +331,21 @@ const CheckOutPage = () => {
         }
 
         const subData = result.data;
+        const checkoutKey = String(subData?.razorpay_key || "").trim();
+        if (
+          !checkoutKey ||
+          (import.meta.env.DEV && !checkoutKey.startsWith("rzp_test_"))
+        ) {
+          alert(
+            !checkoutKey
+              ? "Razorpay key is missing from the backend response. Restart the backend and try again."
+              : "Live Razorpay keys are blocked in local development. Configure Test Mode keys on the backend.",
+          );
+          return;
+        }
 
         const options = {
-          key: import.meta.env.VITE_RAZORPAY_KEY,
+          key: checkoutKey,
           subscription_id: subData.razorpay_subscription_id,
           name: "Blimp Monthly Support",
           description: isArticle
@@ -373,8 +399,21 @@ const CheckOutPage = () => {
 
       console.log("Created Donation:", donation);
 
+      const checkoutKey = String(donation?.razorpay_key || "").trim();
+      if (
+        !checkoutKey ||
+        (import.meta.env.DEV && !checkoutKey.startsWith("rzp_test_"))
+      ) {
+        alert(
+          !checkoutKey
+            ? "Razorpay key is missing from the backend response. Restart the backend and try again."
+            : "Live Razorpay keys are blocked in local development. Configure Test Mode keys on the backend.",
+        );
+        return;
+      }
+
       const options = {
-        key: import.meta.env.VITE_RAZORPAY_KEY,
+        key: checkoutKey,
 
         // Use the original donor amount in their currency
         amount: Math.round(Number(totalAmount) * 100),

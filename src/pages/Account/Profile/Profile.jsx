@@ -6,6 +6,7 @@ import { PhoneNumberUtil } from "google-libphonenumber";
 import { PhoneInput } from "react-international-phone";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../../utils/toastStyles";
+import { showSuccessModal } from "../../../utils/successModal";
 import api from "../../../api/api";
 import { ClipLoader } from "react-spinners";
 import { Skeleton } from "@mui/material";
@@ -118,7 +119,7 @@ const Profile = () => {
       const { data } = await api.post("/update-profile", profileData);
 
       if (data.code === 200) {
-        toast.success(data?.message, { duration: 3000, style: toastStyle });
+        showSuccessModal(data?.message || "Profile updated successfully!");
 
         setFullnameError("")
         setEmailError("")

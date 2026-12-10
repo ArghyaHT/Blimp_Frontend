@@ -11,6 +11,7 @@ import { FaXTwitter } from "react-icons/fa6";
 import styles from "./CampaignShareModal.module.css";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 import blimpLogo from "../../assets/BlimpLogo1.png";
 import { buildShareMessage } from "../../utils/shareMessage";
 
@@ -72,7 +73,7 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
         document.execCommand("copy");
         input.remove();
       }
-      toast.success(successMessage, { style: toastStyle });
+      showSuccessModal(successMessage);
     } catch {
       toast.error("Could not copy the link. Please copy it manually.", { style: toastStyle });
     }
@@ -124,7 +125,7 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
       const file = new File([blob], `blimp-campaign-${campaign?.id || "card"}.png`, { type: "image/png" });
 
       if (navigator.canShare?.({ files: [file] })) {
-        toast.success("Caption & link copied. Pick Instagram, then paste it or add a link sticker.", { style: toastStyle });
+        showSuccessModal("Caption & link copied. Pick Instagram, then paste it or add a link sticker.");
         await navigator.share({ files: [file], title, text: shareMessage });
         return;
       }
@@ -136,11 +137,11 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
       link.click();
       URL.revokeObjectURL(objectUrl);
       window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
-      toast.success("Campaign card downloaded and caption copied. Upload it to Instagram.", { style: toastStyle });
+      showSuccessModal("Campaign card downloaded and caption copied. Upload it to Instagram.");
     } catch (error) {
       if (error?.name === "AbortError") return;
       window.open("https://www.instagram.com/", "_blank", "noopener,noreferrer");
-      toast.success("Caption & link copied. Paste it into Instagram to share.", { style: toastStyle });
+      showSuccessModal("Caption & link copied. Paste it into Instagram to share.");
     }
   };
 
@@ -191,7 +192,7 @@ const CampaignShareModal = ({ campaign, shareUrl, onClose }) => {
       link.href = objectUrl;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
-      toast.success("Poster downloaded. You can attach it to your post or message.", { style: toastStyle });
+      showSuccessModal("Poster downloaded. You can attach it to your post or message.");
     } catch {
       toast.error("Poster export failed. Try another image or copy the campaign link.", { style: toastStyle });
     } finally {

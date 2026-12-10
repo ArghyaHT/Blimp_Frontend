@@ -5,6 +5,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { Skeleton } from "@mui/material";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../../utils/toastStyles";
+import { showSuccessModal } from "../../../utils/successModal";
 import moment from "moment";
 
 const CampaignUpdates = () => {
@@ -149,9 +150,9 @@ const CampaignUpdates = () => {
       });
 
       if (data.code === 200) {
-        toast.success(editingUpdate ? "Update edited successfully!" : "Update published successfully!", {
-          style: toastStyle,
-        });
+        showSuccessModal(
+          editingUpdate ? "Update edited successfully!" : "Update published successfully!"
+        );
         resetForm();
         fetchUpdates(selectedCampaignId);
       } else {
@@ -183,7 +184,7 @@ const CampaignUpdates = () => {
       });
 
       if (data.code === 200) {
-        toast.success("Update deleted.", { style: toastStyle });
+        showSuccessModal("Update deleted.");
         fetchUpdates(selectedCampaignId);
       } else {
         toast.error(data.message || "Failed to delete update.", { style: toastStyle });

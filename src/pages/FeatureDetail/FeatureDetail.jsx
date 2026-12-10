@@ -10,6 +10,7 @@ import {
 import moment from "moment";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 
 import FirstMedal from "../../assets/medal1st.png";
 import SecondMedal from "../../assets/medal2nd.png";
@@ -77,6 +78,13 @@ const FeatureDetail = () => {
 
   const campaign = featureItemDetail?.data?.data || featureItem;
   const campaignUpdates = featureItemDetail?.data?.data?.campaignUpdates || [];
+  const campaignGoalReached =
+    Number(campaign?.targetAmount || campaign?.target_amount || 0) > 0 &&
+    Number(campaign?.raisedAmount || 0) >=
+      Number(campaign?.targetAmount || campaign?.target_amount || 0);
+  const campaignClosed =
+    campaign?.is_stopped === 1 ||
+    campaign?.is_active === 0;
   const rawSupportersList = totalSupporters?.data?.data?.campaign?.donationInfo || featureItemDetail?.data?.data?.donationInfo || [];
 
   const formatFullNumber = (num) => {
@@ -119,13 +127,11 @@ const FeatureDetail = () => {
   };
 
   const handleToggleLike = (updateId) => {
-    setLikedUpdates((prev) => {
-      const isLiked = !prev[updateId];
-      if (isLiked) {
-        toast.success("Reacted to update!", { style: toastStyle });
-      }
-      return { ...prev, [updateId]: isLiked };
-    });
+    const isLiked = !likedUpdates[updateId];
+    setLikedUpdates((prev) => ({ ...prev, [updateId]: isLiked }));
+    if (isLiked) {
+      showSuccessModal("Reacted to update!");
+    }
   };
 
   const handleAddComment = () => {
@@ -141,7 +147,7 @@ const FeatureDetail = () => {
       [updateId]: [...(prev[updateId] || []), newComment],
     }));
     setCommentText("");
-    toast.success("Comment posted!", { style: toastStyle });
+    showSuccessModal("Comment posted!");
   };
 
   const handleShareUpdate = () => {
@@ -154,7 +160,7 @@ const FeatureDetail = () => {
         .catch(() => { });
     } else {
       navigator.clipboard?.writeText(campaignShareUrl)
-        .then(() => toast.success("Link copied to clipboard!", { style: toastStyle }))
+        .then(() => showSuccessModal("Link copied to clipboard!"))
         .catch(() => toast.error("Could not copy the link.", { style: toastStyle }));
     }
   };
@@ -217,7 +223,13 @@ const FeatureDetail = () => {
       shareToInstagram({
         campaign,
         shareUrl: campaignShareUrl,
-        notify: (type, message) => toast[type](message, { style: toastStyle }),
+        notify: (type, message) => {
+          if (type === "success") {
+            showSuccessModal(message);
+          } else {
+            toast[type](message, { style: toastStyle });
+          }
+        },
       });
       return;
     }
@@ -466,6 +478,12 @@ const FeatureDetail = () => {
                   symbol={featureItemDetail?.data?.data?.country?.symbol}
                 />
 
+                {campaignClosed && !campaignGoalReached && (
+                  <p className={style.campaignStatusBanner} role="status">
+                    This campaign is closed and is no longer accepting donations.
+                  </p>
+                )}
+
                 <div className={style.linkContainer}>
                   <div>
                     <button aria-label="Share on Instagram" onClick={() => shareCampaignOn("instagram")}>
@@ -492,10 +510,12 @@ const FeatureDetail = () => {
 
                     <button
                       onClick={() => {
+                        if (campaignClosed) return;
                         navigate("/checkout", { state: campaign });
                       }}
                       ref={donateTriggerRef}
                       className="glossy-btn"
+                      disabled={campaignClosed}
                     >
                       Donate
                     </button>

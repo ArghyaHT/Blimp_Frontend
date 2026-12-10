@@ -15,6 +15,7 @@ import {
 import { LuSparkles, LuWand, LuCheck, LuCopy, LuRefreshCw, LuPlus, LuSettings } from "react-icons/lu";
 import { AiOutlineClose } from "react-icons/ai";
 import toast from "react-hot-toast";
+import { showSuccessModal } from "../../utils/successModal";
 
 const toastStyle = {
   fontSize: "1.4rem",
@@ -216,11 +217,10 @@ Do NOT wrap in markdown \`\`\`html blocks, just return clean HTML tags directly.
       return;
     }
     onApply(generatedHtml, mode);
-    toast.success(
+    showSuccessModal(
       mode === "replace"
-        ? `✨ Replaced description with ${generatedWordCount} words!`
-        : `✨ Appended ${generatedWordCount} words to description!`,
-      { style: toastStyle, duration: 3500 }
+        ? `Replaced description with ${generatedWordCount} words!`
+        : `Appended ${generatedWordCount} words to description!`
     );
     onClose();
   };
@@ -230,19 +230,19 @@ Do NOT wrap in markdown \`\`\`html blocks, just return clean HTML tags directly.
     const plain = stripHtml(generatedHtml);
     navigator.clipboard.writeText(plain);
     setCopied(true);
-    toast.success("Copied to clipboard!", { style: toastStyle });
+    showSuccessModal("Copied to clipboard!");
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleSaveApiKey = () => {
     localStorage.setItem("blimp_gemini_api_key", geminiApiKey.trim());
-    toast.success("Gemini API Key saved!", { style: toastStyle });
+    showSuccessModal("Gemini API Key saved!");
   };
 
   const handleClearApiKey = () => {
     setGeminiApiKey("");
     localStorage.removeItem("blimp_gemini_api_key");
-    toast.success("Reverted to Built-in AI Engine", { style: toastStyle });
+    showSuccessModal("Reverted to Built-in AI Engine");
   };
 
   // Calculate percentage of target words

@@ -20,6 +20,7 @@ import Pagination from "@mui/material/Pagination";
 import { useAuth } from "../../context/AuthContext";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 import { ClipLoader } from "react-spinners";
 import { convert } from "html-to-text";
 import VerifiedBadge from "../../components/VerifiedBadge/VerifiedBadge";
@@ -162,7 +163,7 @@ const Cause = () => {
 
       const { data } = await api.post("/stop-campaign", campaign_data);
       if (data.code === 200) {
-        toast.success(data.message, { duration: 3000, style: toastStyle });
+        showSuccessModal(data.message);
         setStopCampaign({ loading: false, error: null, data });
         navigate("/account/active-campaigns");
       } else {

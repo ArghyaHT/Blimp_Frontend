@@ -15,6 +15,7 @@ import api from "../../api/api";
 import Skeleton from "@mui/material/Skeleton";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 import { ClipLoader } from "react-spinners";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import { PhoneInput } from "react-international-phone";
@@ -162,10 +163,7 @@ const ContactUs = () => {
       const { data } = await api.post("/contact-us", contactData);
 
       if (data.code === 200) {
-        toast.success("Message sent successfully", {
-          duration: 3000,
-          style: toastStyle,
-        });
+        showSuccessModal("Message sent successfully");
 
         setFirstname("");
         setLastname("");

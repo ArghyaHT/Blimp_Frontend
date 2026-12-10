@@ -81,6 +81,11 @@
           font-size: var(--font-medium);
           padding-inline: 4rem;
           width: fit-content;
+
+          &:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+          }
         }
       }
 
@@ -90,6 +95,17 @@
         font-size: var(--font-medium);
         padding-inline: 4rem;
       }
+    }
+
+    .campaignStatusBanner {
+      margin: 0;
+      padding: 1.2rem 1.6rem;
+      border: 0.1rem solid #f0c36d;
+      border-radius: 0.8rem;
+      background: #fff8e6;
+      color: #704b00;
+      font-size: var(--font-medium);
+      font-weight: 600;
     }
 
     &>div {

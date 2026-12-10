@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import style from "./ForgetPassword.module.css";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 import api from "../../api/api";
 import { ClipLoader } from "react-spinners";
 import { useNavigate } from "react-router-dom";
@@ -41,10 +42,7 @@ const ForgetPassword = () => {
       });
 
       if (data.code === 200) {
-        toast.success(data.message, {
-          duration: 3000,
-          style: toastStyle,
-        });
+        showSuccessModal(data.message);
         navigate("/forget-changepassword", {
           state: {
             resetLink: data?.data?.resetlink,

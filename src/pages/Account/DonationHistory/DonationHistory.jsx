@@ -1,10 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import styles from "./DonationHistory.module.css";
 import ProgressBar from "../../../components/ProgressBar/ProgressBar";
 import { useAuth } from "../../../context/AuthContext";
 import { useNavigate } from "react-router-dom";
 import api from "../../../api/api";
 import { Skeleton } from "@mui/material";
+import toast from "react-hot-toast";
+import { toastStyle } from "../../../utils/toastStyles";
+import {
+  formatPayoutSuccessMessage,
+  showSuccessModal,
+} from "../../../utils/successModal";
 
 const DonationHistory = () => {
   const { userId } = useAuth();
@@ -16,37 +22,94 @@ const DonationHistory = () => {
     error: null,
     data: {},
   });
+  const [withdrawAmounts, setWithdrawAmounts] = useState({});
+  const [withdrawingCampaignId, setWithdrawingCampaignId] = useState(null);
+  const payoutKeys = useRef({});
+
+  const fetchCampaignHistory = useCallback(async () => {
+    setDonationHistory((prev) => ({ ...prev, loading: true, error: null }));
+    try {
+      const { data } = await api.post("/stopped-campaign-history", {
+        userId,
+      });
+      if (data.code === 200) {
+        setDonationHistory({ loading: false, error: null, data });
+      } else {
+        setDonationHistory({ loading: false, error: data.message, data: {} });
+      }
+    } catch (error) {
+      if (error?.response?.status === 401) {
+        localStorage.removeItem("usersignin");
+        localStorage.removeItem("userId");
+        toast.error("Your session has expired. Please sign in again.", {
+          style: toastStyle,
+        });
+        navigate("/login-signup");
+        return;
+      }
+      setDonationHistory({
+        loading: false,
+        error: error?.response?.data?.message || error.message,
+        data: {},
+      });
+    }
+  }, [userId]);
 
   useEffect(() => {
     if (userId) {
-      const fetchDraftCampaigns = async () => {
-        setDonationHistory((prev) => ({ ...prev, loading: true, error: null }));
-        try {
-          const { data } = await api.post("/stopped-campaign-history", {
-            userId: userId,
-          });
-
-          if (data.code === 200) {
-            setDonationHistory({ loading: false, error: null, data });
-          } else {
-            setDonationHistory({
-              loading: false,
-              error: data.message,
-              data: {},
-            });
-          }
-        } catch (error) {
-          setDonationHistory({
-            loading: false,
-            error: error.message,
-            data: {},
-          });
-        }
-      };
-
-      fetchDraftCampaigns();
+      fetchCampaignHistory();
     }
-  }, [userId]);
+  }, [userId, navigate]);
+
+  const handleWithdraw = async (campaign) => {
+    const amount = String(withdrawAmounts[campaign.id] ?? "").trim();
+    const availableBalance = Number(campaign.available_payout_balance || 0);
+    if (!amount || !Number.isFinite(Number(amount)) || Number(amount) < 1) {
+      toast.error("Enter a withdrawal amount of at least ₹1.00.", {
+        style: toastStyle,
+      });
+      return;
+    }
+    if (Number(amount) > availableBalance) {
+      toast.error("Withdrawal amount exceeds the available campaign balance.", {
+        style: toastStyle,
+      });
+      return;
+    }
+
+    const idempotencyKey =
+      payoutKeys.current[campaign.id] || crypto.randomUUID();
+    payoutKeys.current[campaign.id] = idempotencyKey;
+    setWithdrawingCampaignId(campaign.id);
+    try {
+      const { data } = await api.post("/disburseDonation", {
+        campaign_id: campaign.id,
+        amount,
+        idempotency_key: idempotencyKey,
+      });
+      if (data?.code === 202) {
+        toast(data?.message || "Payout status is being confirmed.", {
+          style: toastStyle,
+        });
+      } else {
+        payoutKeys.current[campaign.id] = null;
+        showSuccessModal(formatPayoutSuccessMessage(data?.message));
+        await fetchCampaignHistory();
+      }
+    } catch (error) {
+      const status = error?.response?.status;
+      if (status >= 400 && status < 500) {
+        payoutKeys.current[campaign.id] = null;
+      }
+      toast.error(
+        error?.response?.data?.message ||
+          "Payout status could not be confirmed. Retry using the same request.",
+        { style: toastStyle },
+      );
+    } finally {
+      setWithdrawingCampaignId(null);
+    }
+  };
 
   return donationHistory?.loading ? (
     <>
@@ -90,9 +153,41 @@ const DonationHistory = () => {
               />
             </div>
 
-            <div>
-              <button onClick={() => {}}>withdraw</button>
-              <button>remaining: 0</button>
+            <div className={styles.withdrawControls}>
+              <p>
+                Available balance: ₹
+                {Number(item?.available_payout_balance || 0).toFixed(2)}
+              </p>
+              <div className={styles.withdrawAction}>
+                <label htmlFor={`withdraw-${item.id}`}>Amount (INR)</label>
+                <input
+                  id={`withdraw-${item.id}`}
+                  type="number"
+                  min="1"
+                  max={Number(item?.available_payout_balance || 0).toFixed(2)}
+                  step="0.01"
+                  value={withdrawAmounts[item.id] || ""}
+                  onChange={(event) =>
+                    setWithdrawAmounts((previous) => ({
+                      ...previous,
+                      [item.id]: event.target.value,
+                    }))
+                  }
+                  disabled={withdrawingCampaignId === item.id}
+                />
+                <button
+                  type="button"
+                  onClick={() => handleWithdraw(item)}
+                  disabled={
+                    withdrawingCampaignId === item.id ||
+                    Number(item?.available_payout_balance || 0) < 1
+                  }
+                >
+                  {withdrawingCampaignId === item.id
+                    ? "Submitting…"
+                    : "Withdraw"}
+                </button>
+              </div>
             </div>
           </div>
         );

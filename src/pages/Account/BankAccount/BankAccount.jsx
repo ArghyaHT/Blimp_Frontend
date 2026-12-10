@@ -4,6 +4,7 @@ import api from '../../../api/api'
 import styles from './BankAccount.module.css'
 import toast from 'react-hot-toast'
 import { toastStyle } from '../../../utils/toastStyles'
+import { showSuccessModal } from '../../../utils/successModal'
 
 const BankAccount = () => {
   const { user, userId } = useAuth()
@@ -84,10 +85,7 @@ const BankAccount = () => {
       const { data } = await api.post('/add-bank-info', payload)
 
       if (data?.code === 200 || data?.code === 201) {
-        toast.success(data?.message || 'Bank details updated successfully!', {
-          duration: 3000,
-          style: toastStyle,
-        })
+        showSuccessModal(data?.message || 'Bank details updated successfully!')
         // Cache in localStorage as fallback
         localStorage.setItem('bankName', formData.bankName)
         localStorage.setItem('accountHolderName', formData.accountHolderName)

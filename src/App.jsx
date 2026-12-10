@@ -8,6 +8,7 @@ import {
 } from "react-router-dom";
 import "./App.css";
 import { Toaster } from "react-hot-toast";
+import SuccessModal from "./components/SuccessModal/SuccessModal";
 import ProtectedRoute from "./protected/ProtectedRoute";
 import ProtectedAuthRoute from "./protected/ProtectedAuthRoute";
 const Layout = lazy(() => import("./Layout/Layout"));
@@ -86,6 +87,7 @@ const App = () => {
   return (
     <>
       <Toaster />
+      <SuccessModal />
       <BrowserRouter>
         <ScrollToTop />
         <Suspense

@@ -4,6 +4,7 @@ import blimpLogo from "../../assets/BlimpLogo1.png";
 import { FacebookIcon, InstagramIcon, TwitterXIcon } from "../../icons";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
+import { showSuccessModal } from "../../utils/successModal";
 import api from "../../api/api";
 import { ClipLoader } from "react-spinners";
 import { useAuth } from "../../context/AuthContext";
@@ -105,7 +106,7 @@ const Footer = () => {
 
       setSubscribeNewsLetters({ loading: false, error: null, data });
 
-      toast.success(data.message, { duration: 3000, style: toastStyle });
+      showSuccessModal(data.message || "Subscribed successfully!");
       const emailKey = user?.email || subscribeEmail;
       if (emailKey) {
         localStorage.setItem(`subscribed_${emailKey}`, "true");
