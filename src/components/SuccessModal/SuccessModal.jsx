@@ -59,7 +59,6 @@ const SuccessModal = () => {
         aria-describedby="blimp-success-modal-message"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={styles.topBar} aria-hidden="true" />
         <button
           type="button"
           className={styles.closeBtn}

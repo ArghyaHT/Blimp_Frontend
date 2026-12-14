@@ -4,12 +4,14 @@
   width: 100%;
   min-height: 100vh;
   box-sizing: border-box;
+  overflow-x: hidden;
 
   & > div {
     display: flex;
     flex-direction: column;
     gap: 4rem;
     width: min(100%, 60rem);
+    min-width: 0;
     margin-inline: auto;
     background-color: #fff;
     padding: 2rem;
@@ -476,7 +478,12 @@
           .distributionBreakdown {
             display: flex;
             flex-direction: column;
+            align-items: stretch;
+            justify-content: flex-start;
             gap: 0.8rem;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
             padding: 1.4rem;
             border: 1px solid #dbe3ec;
             border-radius: 0.8rem;
@@ -487,6 +494,7 @@
               color: #536172;
               font-size: 1.2rem;
               line-height: 1.5;
+              overflow-wrap: break-word;
             }
 
             & > .distributionTitle {
@@ -499,16 +507,24 @@
               display: flex;
               align-items: flex-start;
               justify-content: space-between;
-              gap: 1rem;
+              gap: 1.2rem;
+              width: 100%;
+              min-width: 0;
 
               & > span {
                 color: #536172;
                 font-size: 1.3rem;
                 line-height: 1.4;
+                min-width: 0;
+                overflow-wrap: break-word;
+              }
+
+              & > span:first-child {
+                flex: 1 1 auto;
               }
 
               & > span:last-child {
-                flex-shrink: 0;
+                flex: 0 1 55%;
                 color: #172033;
                 font-weight: 600;
                 text-align: right;
@@ -959,9 +975,40 @@
 
             & > div {
               gap: 1rem;
+              min-width: 0;
 
               & > p {
                 font-size: 1.2rem;
+              }
+            }
+
+            .distributionBreakdown {
+              padding: 1.1rem;
+              gap: 0.9rem;
+
+              & > .distributionTitle {
+                font-size: 1.35rem;
+              }
+
+              & > div {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.2rem;
+
+                & > span {
+                  font-size: 1.2rem;
+                }
+
+                & > span:first-child,
+                & > span:last-child {
+                  flex: none;
+                  width: 100%;
+                  text-align: left;
+                }
+              }
+
+              & > .distributionNote {
+                font-size: 1.1rem;
               }
             }
 

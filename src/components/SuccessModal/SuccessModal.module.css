@@ -48,17 +48,6 @@
   }
 }
 
-.topBar {
-  height: 0.7rem;
-  width: 100%;
-  background: linear-gradient(
-    90deg,
-    var(--btn3d-green, #10b981) 0%,
-    var(--btn3d-cyan, #00c1e8) 65%,
-    var(--header-textcolor, #fcc535) 100%
-  );
-}
-
 .closeBtn {
   position: absolute;
   top: 1.6rem;
@@ -89,12 +78,6 @@
   align-items: center;
   text-align: center;
   padding: 3.2rem 2.8rem 2.8rem;
-  background: radial-gradient(
-    circle at top center,
-    rgba(0, 193, 232, 0.08) 0%,
-    rgba(16, 185, 129, 0.05) 40%,
-    transparent 75%
-  );
 }
 
 .iconBadge {
