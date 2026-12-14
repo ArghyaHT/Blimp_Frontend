@@ -28,6 +28,7 @@ import { isVerifiedCampaign } from "../../utils/campaignUtils";
 import { useAuth } from "../../context/AuthContext";
 import { getSeenCount, markUpdatesSeen } from "../../utils/updatesBadge";
 import CampaignShareModal from "../../components/CampaignShareModal/CampaignShareModal";
+import ImageLightbox from "../../components/ImageLightbox/ImageLightbox";
 import { buildShareMessage, shareToInstagram } from "../../utils/shareMessage";
 
 const FeatureDetail = () => {
@@ -39,6 +40,7 @@ const FeatureDetail = () => {
 
   // Auth state — used to decide badge colour
   const { isAuthenticated } = useAuth();
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   const [featureItemDetail, setFeatureItemDetail] = useState({
     loading: false,
@@ -618,7 +620,22 @@ const FeatureDetail = () => {
                 ) : (
                   featureItemDetail?.data?.data?.campaignsImages?.map(
                     (item, index) => {
-                      return <img key={item.id} src={item.image} alt="" />;
+                      return (
+                        <img
+                          key={item.id || index}
+                          src={item.image}
+                          alt={`Campaign gallery image ${index + 1}`}
+                          role="button"
+                          tabIndex={0}
+                          onClick={() => setLightboxIndex(index)}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              setLightboxIndex(index);
+                            }
+                          }}
+                        />
+                      );
                     },
                   )
                 )}
@@ -1194,6 +1211,13 @@ const FeatureDetail = () => {
           </div>
         </div>
       )}
+
+      <ImageLightbox
+        images={featureItemDetail?.data?.data?.campaignsImages || []}
+        activeIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onChangeIndex={setLightboxIndex}
+      />
     </main>
   );
 };

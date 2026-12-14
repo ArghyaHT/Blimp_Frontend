@@ -25,6 +25,7 @@ import { ClipLoader } from "react-spinners";
 import { convert } from "html-to-text";
 import VerifiedBadge from "../../components/VerifiedBadge/VerifiedBadge";
 import { isVerifiedCampaign } from "../../utils/campaignUtils";
+import ImageLightbox from "../../components/ImageLightbox/ImageLightbox";
 
 const Cause = () => {
   const { user } = useAuth();
@@ -57,6 +58,8 @@ const Cause = () => {
     error: null,
     data: {},
   });
+
+  const [lightboxIndex, setLightboxIndex] = useState(null);
 
   const [pageNo, setPageNo] = useState(1);
 
@@ -410,7 +413,22 @@ const Cause = () => {
             ) : (
               featureItemDetail?.data?.data?.campaignsImages?.map(
                 (item, index) => {
-                  return <img key={item.id} src={item.image} alt="" />;
+                  return (
+                    <img
+                      key={item.id || index}
+                      src={item.image}
+                      alt={`Campaign gallery image ${index + 1}`}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setLightboxIndex(index)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setLightboxIndex(index);
+                        }
+                      }}
+                    />
+                  );
                 }
               )
             )}
@@ -549,6 +567,13 @@ const Cause = () => {
           <button>MORE CAUSES</button>
         </div>
       </section>
+
+      <ImageLightbox
+        images={featureItemDetail?.data?.data?.campaignsImages || []}
+        activeIndex={lightboxIndex}
+        onClose={() => setLightboxIndex(null)}
+        onChangeIndex={setLightboxIndex}
+      />
     </main>
   );
 };

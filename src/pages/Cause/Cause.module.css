@@ -161,7 +161,7 @@
 
     .addGalleryContainer {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(22rem, 100%), 1fr));
       gap: 2rem;
       width: 100%;
 
@@ -170,6 +170,7 @@
         height: 20rem;
         object-fit: cover;
         border-radius: 1.2rem;
+        cursor: pointer;
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         transition: transform 0.25s ease, box-shadow 0.25s ease;
 
