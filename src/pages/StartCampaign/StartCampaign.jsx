@@ -14,6 +14,8 @@ import TiptapEditor from "../../components/Tiptap/TiptapEditor";
 import { PhoneInput } from "react-international-phone";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import { validateImageQualityAndSafety } from "../../utils/imageValidator";
+import BankSelectDropdown from "../../components/BankFields/BankSelectDropdown";
+import IfscLookupField from "../../components/BankFields/IfscLookupField";
 
 const StartCampaign = () => {
   const navigate = useNavigate();
@@ -1746,14 +1748,14 @@ const StartCampaign = () => {
             <div className={styles.paymentFormGroup}>
               <div>
                 <label>Bank Name *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. HDFC Bank, Chase, Barclays"
+                <BankSelectDropdown
+                  id="start-campaign-bank-name"
                   value={bankName}
-                  onChange={(e) => {
-                    setBankName(e.target.value);
-                    localStorage.setItem("bankName", JSON.stringify(e.target.value));
+                  onChange={(val) => {
+                    setBankName(val);
+                    localStorage.setItem("bankName", JSON.stringify(val));
                   }}
+                  placeholder="Select Bank Name (e.g. HDFC Bank, SBI)"
                 />
               </div>
 
@@ -1761,7 +1763,7 @@ const StartCampaign = () => {
                 <label>Bank Branch / Address</label>
                 <input
                   type="text"
-                  placeholder="e.g. Downtown Branch, New York"
+                  placeholder="e.g. Koramangala Branch, Bengaluru"
                   value={bankAddress}
                   onChange={(e) => {
                     setBankAddress(e.target.value);
@@ -1799,15 +1801,24 @@ const StartCampaign = () => {
 
               <div>
                 <label>Bank IFSC / SWIFT Code *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. HDFC0001234 / CHASUS33"
+                <IfscLookupField
+                  id="start-campaign-bank-ifsc"
                   value={bankIfsc}
-                  onChange={(e) => {
-                    const val = e.target.value.toUpperCase();
+                  onChange={(val) => {
                     setBankIfsc(val);
                     localStorage.setItem("bankIfsc", JSON.stringify(val));
                   }}
+                  onIfscResolved={(details) => {
+                    if (details.bank) {
+                      setBankName(details.bank);
+                      localStorage.setItem("bankName", JSON.stringify(details.bank));
+                    }
+                    if (details.formattedAddress) {
+                      setBankAddress(details.formattedAddress);
+                      localStorage.setItem("bankAddress", JSON.stringify(details.formattedAddress));
+                    }
+                  }}
+                  placeholder="e.g. HDFC0001234 / CHASUS33"
                 />
               </div>
             </div>

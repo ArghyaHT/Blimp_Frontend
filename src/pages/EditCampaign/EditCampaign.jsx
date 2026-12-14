@@ -12,6 +12,8 @@ import { set, get, del } from "idb-keyval";
 import { useLocation, useNavigate } from "react-router-dom";
 import TiptapEditor from "../../components/Tiptap/TiptapEditor";
 import { validateImageQualityAndSafety } from "../../utils/imageValidator";
+import BankSelectDropdown from "../../components/BankFields/BankSelectDropdown";
+import IfscLookupField from "../../components/BankFields/IfscLookupField";
 
 const EditCampaign = () => {
   const navigate = useNavigate();
@@ -1265,11 +1267,11 @@ const EditCampaign = () => {
             <div className={styles.paymentFormGroup}>
               <div>
                 <label>Bank Name *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. HDFC Bank, Chase, Barclays"
+                <BankSelectDropdown
+                  id="edit-campaign-bank-name"
                   value={bankName}
-                  onChange={(e) => setBankName(e.target.value)}
+                  onChange={(val) => setBankName(val)}
+                  placeholder="Select Bank Name (e.g. HDFC Bank, SBI)"
                 />
               </div>
 
@@ -1277,7 +1279,7 @@ const EditCampaign = () => {
                 <label>Bank Branch / Address</label>
                 <input
                   type="text"
-                  placeholder="e.g. Downtown Branch, New York"
+                  placeholder="e.g. Koramangala Branch, Bengaluru"
                   value={bankAddress}
                   onChange={(e) => setBankAddress(e.target.value)}
                 />
@@ -1305,11 +1307,15 @@ const EditCampaign = () => {
 
               <div>
                 <label>Bank IFSC / SWIFT Code *</label>
-                <input
-                  type="text"
-                  placeholder="e.g. HDFC0001234 / CHASUS33"
+                <IfscLookupField
+                  id="edit-campaign-bank-ifsc"
                   value={bankIfsc}
-                  onChange={(e) => setBankIfsc(e.target.value.toUpperCase())}
+                  onChange={(val) => setBankIfsc(val)}
+                  onIfscResolved={(details) => {
+                    if (details.bank) setBankName(details.bank);
+                    if (details.formattedAddress) setBankAddress(details.formattedAddress);
+                  }}
+                  placeholder="e.g. HDFC0001234 / CHASUS33"
                 />
               </div>
             </div>

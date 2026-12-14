@@ -5,6 +5,8 @@ import styles from './BankAccount.module.css'
 import toast from 'react-hot-toast'
 import { toastStyle } from '../../../utils/toastStyles'
 import { showSuccessModal } from '../../../utils/successModal'
+import BankSelectDropdown from '../../../components/BankFields/BankSelectDropdown'
+import IfscLookupField from '../../../components/BankFields/IfscLookupField'
 
 const BankAccount = () => {
   const { user, userId } = useAuth()
@@ -86,7 +88,6 @@ const BankAccount = () => {
 
       if (data?.code === 200 || data?.code === 201) {
         showSuccessModal(data?.message || 'Bank details updated successfully!')
-        // Cache in localStorage as fallback
         localStorage.setItem('bankName', formData.bankName)
         localStorage.setItem('accountHolderName', formData.accountHolderName)
         localStorage.setItem('accountNumber', formData.accountNumber)
@@ -117,7 +118,7 @@ const BankAccount = () => {
         <span></span>
         <button
           type="button"
-          onClick={() => setIsEditing(!isEditing)}
+          onClick={() => setIsEditing((prev) => !prev)}
         >
           {isEditing ? 'Cancel' : 'Change Bank Account'}
         </button>
@@ -126,14 +127,12 @@ const BankAccount = () => {
       <form onSubmit={handleSave}>
         <div>
           <label htmlFor="bank-name">Bank Name</label>
-          <input
+          <BankSelectDropdown
             id="bank-name"
-            name="bankName"
-            type="text"
-            placeholder="Enter Bank Name"
             value={formData.bankName}
-            onChange={handleChange}
+            onChange={(bankName) => setFormData((prev) => ({ ...prev, bankName }))}
             readOnly={!isEditing}
+            placeholder="Select Bank Name"
           />
         </div>
 
@@ -158,21 +157,32 @@ const BankAccount = () => {
             type="text"
             placeholder="Enter Account Number"
             value={formData.accountNumber}
-            onChange={handleChange}
+            onChange={(e) =>
+              setFormData((prev) => ({
+                ...prev,
+                accountNumber: e.target.value.replace(/[^0-9]/g, ''),
+              }))
+            }
             readOnly={!isEditing}
           />
         </div>
 
         <div>
           <label htmlFor="bank-ifsc">Bank IFSC</label>
-          <input
+          <IfscLookupField
             id="bank-ifsc"
             name="ifsc"
-            type="text"
-            placeholder="Enter IFSC Code"
             value={formData.ifsc}
-            onChange={handleChange}
+            onChange={(ifsc) => setFormData((prev) => ({ ...prev, ifsc }))}
+            onIfscResolved={(details) =>
+              setFormData((prev) => ({
+                ...prev,
+                bankName: details.bank || prev.bankName,
+                address: details.formattedAddress || prev.address,
+              }))
+            }
             readOnly={!isEditing}
+            placeholder="Enter IFSC Code (e.g. HDFC0000053)"
           />
         </div>
 
@@ -190,7 +200,7 @@ const BankAccount = () => {
         </div>
 
         {isEditing && (
-          <button type="submit" disabled={saving}>
+          <button type="submit" disabled={saving || loading}>
             {saving ? 'Updating...' : 'Update'}
           </button>
         )}
