@@ -15,6 +15,7 @@ import {
 import { LuSparkles, LuWand, LuCheck, LuCopy, LuRefreshCw, LuPlus, LuSettings } from "react-icons/lu";
 import { AiOutlineClose } from "react-icons/ai";
 import toast from "react-hot-toast";
+import api from "../../api/api";
 import { showSuccessModal } from "../../utils/successModal";
 
 const toastStyle = {
@@ -52,46 +53,64 @@ const GrammarlyAIModal = ({
   const originalWordCount = countWords(plainOriginal);
   const generatedWordCount = countWords(generatedHtml);
 
-  // Auto-generate on open if editor has short text and nothing generated yet
+  // Reset stale preview when modal closes and always generate fresh for current campaign on open
   useEffect(() => {
-    if (isOpen && !generatedHtml) {
-      handleGenerate();
+    if (isOpen) {
+      setActiveTab("expand");
+      setGeneratedHtml("");
+      setVariationIndex(0);
+      handleGenerate("expand", selectedTone, targetLength, 0, true);
+    } else {
+      setActiveTab("expand");
+      setGeneratedHtml("");
+      setVariationIndex(0);
+      setCopied(false);
     }
   }, [isOpen]);
 
   if (!isOpen) return null;
 
-  // Retrieve fallback context from localStorage if props are blank
+  const hasCampaignProps = Boolean(
+    campaignTitle || categoryName || targetAmount || selectedCountry
+  );
+
+  // Retrieve fallback context from localStorage only if no campaign props were passed
   const effectiveTitle =
     campaignTitle ||
-    (() => {
-      try {
-        return JSON.parse(localStorage.getItem("campaignTitle") || '""');
-      } catch (e) {
-        return "";
-      }
-    })();
+    (hasCampaignProps
+      ? ""
+      : (() => {
+          try {
+            return JSON.parse(localStorage.getItem("campaignTitle") || '""');
+          } catch (e) {
+            return "";
+          }
+        })());
 
   const effectiveCategory =
     categoryName ||
-    (() => {
-      try {
-        const cat = JSON.parse(localStorage.getItem("selectedCategory") || "{}");
-        return cat?.name || "";
-      } catch (e) {
-        return "";
-      }
-    })();
+    (hasCampaignProps
+      ? ""
+      : (() => {
+          try {
+            const cat = JSON.parse(localStorage.getItem("selectedCategory") || "{}");
+            return cat?.name || "";
+          } catch (e) {
+            return "";
+          }
+        })());
 
   const effectiveAmount =
     targetAmount ||
-    (() => {
-      try {
-        return JSON.parse(localStorage.getItem("targetedAmount") || '""');
-      } catch (e) {
-        return "";
-      }
-    })();
+    (hasCampaignProps
+      ? ""
+      : (() => {
+          try {
+            return JSON.parse(localStorage.getItem("targetedAmount") || '""');
+          } catch (e) {
+            return "";
+          }
+        })());
 
   const effectiveOrganizer =
     organizerName ||
@@ -105,14 +124,16 @@ const GrammarlyAIModal = ({
 
   const effectiveCountry =
     selectedCountry ||
-    (() => {
-      try {
-        const stored = localStorage.getItem("selectedCountry");
-        return stored ? JSON.parse(stored) : null;
-      } catch (e) {
-        return null;
-      }
-    })();
+    (hasCampaignProps
+      ? null
+      : (() => {
+          try {
+            const stored = localStorage.getItem("selectedCountry");
+            return stored ? JSON.parse(stored) : null;
+          } catch (e) {
+            return null;
+          }
+        })());
 
   const currencyInfo = resolveCountryCurrency(effectiveCountry);
   const formattedTargetAmount = effectiveAmount
@@ -123,15 +144,60 @@ const GrammarlyAIModal = ({
     customTab = activeTab,
     customTone = selectedTone,
     customLength = targetLength,
-    customVariation = variationIndex
+    customVariation = variationIndex,
+    isInitialOpen = false
   ) => {
     setIsGenerating(true);
     setCopied(false);
     const effectiveTargetLength = customLength || targetLength || 500;
 
     try {
+      const canCallBackendAi =
+        customTab === "expand" || (plainOriginal && plainOriginal.trim().length > 0);
+
+      if (canCallBackendAi && customTab !== "settings") {
+        try {
+          const previousPreview =
+            !isInitialOpen && generatedHtml ? stripHtml(generatedHtml) : "";
+          const avoidOpening = previousPreview ? previousPreview.slice(0, 180) : "";
+
+          const { data } = await api.post("/ai-assist", {
+            mode: customTab,
+            text: plainOriginal,
+            tone: customTone,
+            targetLength: effectiveTargetLength,
+            variationIndex: customVariation,
+            avoidOpening,
+            campaignTitle: effectiveTitle,
+            categoryName: effectiveCategory,
+            targetAmount: formattedTargetAmount,
+            organizerName: effectiveOrganizer,
+            countryName: currencyInfo.name,
+            currencyCode: currencyInfo.code,
+            currencySymbol: currencyInfo.symbol,
+            additionalNotes,
+            apiKey: geminiApiKey.trim() || undefined,
+          });
+
+          const backendHtml = data?.data?.html;
+          if (data?.code === 200 && backendHtml) {
+            let formatted = markdownToTiptapHtml(backendHtml);
+            if (currencyInfo.symbol !== "$") {
+              formatted = sanitizeMonetaryAmounts(formatted, currencyInfo);
+            }
+            setGeneratedHtml(formatted);
+            return;
+          }
+        } catch (backendAiErr) {
+          console.warn(
+            "Backend AI Assist call failed, falling back:",
+            backendAiErr?.message || backendAiErr,
+          );
+        }
+      }
+
       if (customTab === "expand") {
-        // If user provided a custom Gemini API key, try calling Gemini directly
+        // If user provided a custom Gemini API key, try calling Gemini directly as secondary fallback
         if (geminiApiKey && geminiApiKey.trim().length > 10) {
           try {
             const prompt = `You are Grammarly AI Writing Assistant for a crowdfunding platform called Blimp.
@@ -168,7 +234,6 @@ Do NOT wrap in markdown \`\`\`html blocks, just return clean HTML tags directly.
               formatted = sanitizeMonetaryAmounts(formatted, currencyInfo);
             }
             setGeneratedHtml(formatted);
-            setIsGenerating(false);
             return;
           } catch (geminiErr) {
             console.warn("Gemini API call failed, falling back to intelligent narrative generator:", geminiErr);
@@ -370,15 +435,15 @@ Do NOT wrap in markdown \`\`\`html blocks, just return clean HTML tags directly.
                 <LuSettings /> AI Engine Settings
               </div>
               <p className={style.analysisHint}>
-                By default, Blimp uses our high-speed, built-in intelligent narrative engine that requires zero setup and works 100% reliably.
+                By default, Blimp uses the server&apos;s configured Google Gemini AI (with automatic fallback to the built-in narrative engine).
               </p>
               <label style={{ fontSize: "1.3rem", fontWeight: 600, color: "#334155" }}>
-                Optional: Custom Google Gemini API Key
+                Optional: Override with Personal Google Gemini API Key
               </label>
               <input
                 type="password"
                 className={style.apiKeyInput}
-                placeholder="AIzaSy... (leave blank to use built-in engine)"
+                placeholder="AQ... or AIza... (leave blank to use server AI)"
                 value={geminiApiKey}
                 onChange={(e) => setGeminiApiKey(e.target.value)}
               />
@@ -498,7 +563,11 @@ Do NOT wrap in markdown \`\`\`html blocks, just return clean HTML tags directly.
                 <button
                   type="button"
                   className={style.generateBtn}
-                  onClick={() => handleGenerate()}
+                  onClick={() => {
+                    const nextVar = generatedHtml ? variationIndex + 1 : variationIndex;
+                    if (generatedHtml) setVariationIndex(nextVar);
+                    handleGenerate(activeTab, selectedTone, targetLength, nextVar);
+                  }}
                   disabled={isGenerating}
                 >
                   <LuSparkles />
@@ -577,7 +646,7 @@ Do NOT wrap in markdown \`\`\`html blocks, just return clean HTML tags directly.
               type="button"
               className={style.cancelBtn}
               onClick={() => {
-                const nextVar = (variationIndex + 1) % 3;
+                const nextVar = variationIndex + 1;
                 setVariationIndex(nextVar);
                 handleGenerate(activeTab, selectedTone, targetLength, nextVar);
               }}
