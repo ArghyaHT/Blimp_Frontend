@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import style from "./CheckOutPage.module.css";
@@ -13,6 +13,14 @@ import ProgressBar from "../../components/ProgressBar/ProgressBar";
 import RangeSlider from "react-range-slider-input";
 import "react-range-slider-input/dist/style.css";
 import Switch from "react-switch";
+import {
+  SiGooglepay,
+  SiMastercard,
+  SiPaytm,
+  SiPhonepe,
+  SiRazorpay,
+  SiVisa,
+} from "react-icons/si";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/api";
 import { showSuccessModal } from "../../utils/successModal";
@@ -33,6 +41,13 @@ const CheckOutPage = () => {
   const [firstnameError, setFirstnameError] = useState("");
   const [lastnameError, setLastnameError] = useState("");
   const [personalEmailError, setPersonalEmailError] = useState("");
+  const [paymentConsent, setPaymentConsent] = useState(false);
+  const [paymentConsentError, setPaymentConsentError] = useState("");
+
+  const firstNameRef = useRef(null);
+  const lastNameRef = useRef(null);
+  const emailRef = useRef(null);
+  const consentRef = useRef(null);
 
   const [value, setValue] = useState([0, 0]);
 
@@ -74,7 +89,17 @@ const CheckOutPage = () => {
     if (selectedTab === "Monthly") {
       setDonationCheck(false);
     }
+    setPaymentConsent(false);
+    setPaymentConsentError("");
   }, [selectedTab]);
+
+  useEffect(() => {
+    if (donationCheck) {
+      setFirstnameError("");
+      setLastnameError("");
+      setPersonalEmailError("");
+    }
+  }, [donationCheck]);
 
   console.log({ campaign, article, isArticle }, "in checkout page");
 
@@ -179,14 +204,17 @@ const CheckOutPage = () => {
       console.log("Verify Donation Response:", result);
 
       if (result?.code === 200) {
-        showSuccessModal("Donation successful!", {
-          title: "Thank You!",
-          buttonText: "Done",
-          onClose: () => {
-            window.scrollTo(0, 0);
-            navigate("/");
-          },
-        });
+        showSuccessModal(
+          "Donation successful! Payment processed securely via Razorpay.",
+          {
+            title: "Thank You!",
+            buttonText: "Done",
+            onClose: () => {
+              window.scrollTo(0, 0);
+              navigate("/");
+            },
+          }
+        );
       } else {
         alert(result?.message || "Payment verification failed. If money was deducted, status will update shortly.");
       }
@@ -216,7 +244,7 @@ const CheckOutPage = () => {
 
       if (result?.code === 200) {
         showSuccessModal(
-          "Monthly Subscription successful! Thank you for your recurring support.",
+          "Monthly Subscription successful! Recurring payments processed securely via Razorpay.",
           {
             title: "Subscription Active!",
             buttonText: "Done",
@@ -240,10 +268,12 @@ const CheckOutPage = () => {
 
   const handleDonate = async () => {
     let valid = true;
+    let firstInvalidEl = null;
 
     setFirstnameError("");
     setLastnameError("");
     setPersonalEmailError("");
+    setPaymentConsentError("");
 
     const isMonthly = selectedTab === "Monthly";
 
@@ -251,26 +281,42 @@ const CheckOutPage = () => {
     if (isMonthly || !donationCheck) {
       if (!firstname.trim()) {
         setFirstnameError("First name is required");
+        firstInvalidEl ||= firstNameRef.current;
         valid = false;
       }
 
       if (!lastname.trim()) {
         setLastnameError("Last name is required");
+        firstInvalidEl ||= lastNameRef.current;
         valid = false;
       }
 
       if (!personalEmail.trim()) {
         setPersonalEmailError("Email is required");
+        firstInvalidEl ||= emailRef.current;
         valid = false;
       } else if (
         !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(personalEmail)
       ) {
         setPersonalEmailError("Please enter a valid email");
+        firstInvalidEl ||= emailRef.current;
         valid = false;
       }
     }
 
+    if (!paymentConsent) {
+      setPaymentConsentError(
+        "Please acknowledge Razorpay payment processing and our Terms & Privacy Policy before continuing."
+      );
+      firstInvalidEl ||= consentRef.current;
+      valid = false;
+    }
+
     if (!valid) {
+      if (firstInvalidEl) {
+        firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        firstInvalidEl.focus({ preventScroll: true });
+      }
       return;
     }
 
@@ -347,13 +393,19 @@ const CheckOutPage = () => {
         const options = {
           key: checkoutKey,
           subscription_id: subData.razorpay_subscription_id,
-          name: "Blimp Monthly Support",
+          name: "The Blimp Foundation",
           description: isArticle
             ? `Monthly: ${article?.title || "Article"} (${currencySymbol}${totalAmount}/mo)`
             : `Monthly: ${campaign?.campaign_name || "Campaign"} (${currencySymbol}${totalAmount}/mo)`,
           prefill: {
             name: donationCheck ? "Anonymous Donor" : `${firstname.trim()} ${lastname.trim()}`.trim(),
             email: donationCheck ? "anonymous@blimp.org" : personalEmail.trim(),
+          },
+          notes: {
+            campaign_id: campaign?.id || null,
+            article_id: article?.id || null,
+            payment_flow: "monthly_subscription",
+            razorpay_consent: "accepted",
           },
           handler: async function (paymentResponse) {
             console.log("Razorpay Subscription Response:", paymentResponse);
@@ -421,7 +473,7 @@ const CheckOutPage = () => {
         // Use currency code
         currency: currencyCode,
 
-        name: "Blimp",
+        name: "The Blimp Foundation",
 
         description: isArticle
           ? `${article?.title || "Article Donation"} (${currencySymbol}${totalAmount})`
@@ -438,6 +490,8 @@ const CheckOutPage = () => {
           campaign_id: campaign?.id || null,
           article_id: article?.id || null,
           donation_id: donation.id,
+          payment_flow: "one_time",
+          razorpay_consent: "accepted",
         },
 
         handler: async function (paymentResponse) {
@@ -822,6 +876,7 @@ const CheckOutPage = () => {
                   <label>First Name</label>
 
                   <input
+                    ref={firstNameRef}
                     type="text"
                     placeholder="Enter your first name"
                     value={firstname}
@@ -845,6 +900,7 @@ const CheckOutPage = () => {
                   <label>Last Name</label>
 
                   <input
+                    ref={lastNameRef}
                     type="text"
                     placeholder="Enter your last name"
                     value={lastname}
@@ -868,6 +924,7 @@ const CheckOutPage = () => {
                   <label>Email ID</label>
 
                   <input
+                    ref={emailRef}
                     type="text"
                     placeholder="Enter your email ID"
                     value={personalEmail}
@@ -936,22 +993,189 @@ const CheckOutPage = () => {
                 </div>
 
                 <p>
-                  Your total amount will be charged in the fundraiser's
-                  currency, US{" "}
+                  Your total amount will be charged in{" "}
                   <strong>
-                    ({formatCurrency(totalAmount)})
-                  </strong>
-                  . International transaction and conversion fees may apply
-                  based on your payment method.
+                    {currencyCode} ({formatCurrency(totalAmount)})
+                  </strong>{" "}
+                  and processed securely through <strong>Razorpay</strong>.
+                  International transaction and conversion fees may apply based
+                  on your payment method.
                 </p>
+              </div>
+
+              <div className={style.razorpayBox}>
+                <div className={style.razorpayHeader}>
+                  <div className={style.razorpayBrand}>
+                    <span className={style.razorpayPowered}>
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                      </svg>
+                      Payments processed &amp; secured by
+                    </span>
+                    <div className={style.razorpayWordmark} aria-label="Razorpay">
+                      <SiRazorpay className={style.razorpayLogoIcon} />
+                      <span>Razorpay</span>
+                    </div>
+                  </div>
+                </div>
+
+                <p className={style.razorpayDescription}>
+                  {selectedTab === "Monthly" ? (
+                    <>
+                      Your recurring monthly support of{" "}
+                      <strong>{formatCurrency(totalAmount)}/month</strong> is
+                      handled via <strong>Razorpay Subscriptions</strong> (UPI
+                      AutoPay / Card e-Mandate). You can pause or cancel anytime
+                      from{" "}
+                      <button
+                        type="button"
+                        className={style.inlinePolicyBtn}
+                        onClick={() => navigate("/manage-subscription")}
+                      >
+                        Manage Subscriptions
+                      </button>
+                      .
+                    </>
+                  ) : (
+                    <>
+                      Your one-time contribution of{" "}
+                      <strong>{formatCurrency(totalAmount)}</strong> is handled
+                      through the official encrypted{" "}
+                      <strong>Razorpay Checkout</strong> gateway on behalf of
+                      The Blimp Foundation.
+                    </>
+                  )}
+                </p>
+
+                <div className={style.paymentLogosRow}>
+                  <span className={style.paymentChip} title="Google Pay">
+                    <SiGooglepay className={style.gpayIcon} />
+                    <span>GPay</span>
+                  </span>
+                  <span className={style.paymentChip} title="PhonePe">
+                    <SiPhonepe className={style.phonepeIcon} />
+                    <span>PhonePe</span>
+                  </span>
+                  <span className={style.paymentChip} title="Paytm">
+                    <SiPaytm className={style.paytmIcon} />
+                    <span>Paytm</span>
+                  </span>
+                  <span className={style.paymentChip} title="Visa">
+                    <SiVisa className={style.visaIcon} />
+                    <span>Visa</span>
+                  </span>
+                  <span className={style.paymentChip} title="Mastercard">
+                    <SiMastercard className={style.mastercardIcon} />
+                    <span>Mastercard</span>
+                  </span>
+                  <span className={style.paymentChip}>
+                    <span>RuPay • UPI • NetBanking</span>
+                  </span>
+                </div>
+              </div>
+
+              <div className={style.consentBox}>
+                <label className={style.consentLabel}>
+                  <input
+                    ref={consentRef}
+                    type="checkbox"
+                    checked={paymentConsent}
+                    onChange={(e) => {
+                      setPaymentConsent(e.target.checked);
+                      if (e.target.checked && paymentConsentError) {
+                        setPaymentConsentError("");
+                      }
+                    }}
+                  />
+                  <span>
+                    {selectedTab === "Monthly" ? (
+                      <>
+                        I authorize <strong>Razorpay</strong> to process a
+                        recurring charge of{" "}
+                        <strong>{formatCurrency(totalAmount)}/month</strong> on
+                        behalf of The Blimp Foundation until cancelled, and I
+                        agree to the{" "}
+                      </>
+                    ) : (
+                      <>
+                        I acknowledge that this one-time payment of{" "}
+                        <strong>{formatCurrency(totalAmount)}</strong> is
+                        processed by <strong>Razorpay</strong> on behalf of The
+                        Blimp Foundation, and I agree to the{" "}
+                      </>
+                    )}
+                    <button
+                      type="button"
+                      className={style.inlinePolicyBtn}
+                      onClick={() =>
+                        window.dispatchEvent(
+                          new CustomEvent("open-privacy-policy", {
+                            detail: { type: "terms" },
+                          })
+                        )
+                      }
+                    >
+                      Terms of Service
+                    </button>{" "}
+                    and{" "}
+                    <button
+                      type="button"
+                      className={style.inlinePolicyBtn}
+                      onClick={() =>
+                        window.dispatchEvent(
+                          new CustomEvent("open-privacy-policy", {
+                            detail: { type: "privacy" },
+                          })
+                        )
+                      }
+                    >
+                      Privacy Policy
+                    </button>
+                    .
+                  </span>
+                </label>
+
+                {paymentConsentError && (
+                  <p className="input-error-message">{paymentConsentError}</p>
+                )}
               </div>
 
               <button
                 className={`${style.donate_btn} glossy-btn`}
                 onClick={handleDonate}
               >
-                Donate
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.3"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
+                {selectedTab === "Monthly"
+                  ? `Subscribe ${formatCurrency(totalAmount)}/mo via Razorpay`
+                  : `Donate ${formatCurrency(totalAmount)} via Razorpay`}
               </button>
+              <p className={style.donateCaption}>
+                Clicking above opens Razorpay&apos;s encrypted checkout window.
+              </p>
             </div>
           </div>
         </div>

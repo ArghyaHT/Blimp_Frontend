@@ -1,7 +1,31 @@
 .featureDetailContainer {
-  padding: 0rem 7.5rem 7.5rem 7.5rem;
+  padding: 0;
 
-  &>div {
+  .mainBannerWrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    border-radius: 0;
+    overflow: hidden;
+
+    &>img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  .bannerVerifiedBadge {
+    top: 2rem;
+    left: max(7.5rem, calc((100% - var(--maximum-screen-width)) / 2));
+  }
+
+  .featureDetailBody {
+    padding: 2.8rem 7.5rem 7.5rem 7.5rem;
+  }
+
+  .featureDetailInner {
     width: min(100%, var(--maximum-screen-width));
     margin-inline: auto;
     display: flex;
@@ -10,31 +34,13 @@
 
     &>h2,
     .campaignHeading {
-      font-size: clamp(4.2rem, 3.5vw, 4.8rem);
+      font-size: clamp(3.0rem, 2.5vw, 3.6rem);
       font-weight: 700;
       line-height: 1.25;
-      letter-spacing: -0.04rem;
+      letter-spacing: -0.03rem;
       color: var(--text-primary);
       word-wrap: break-word;
       overflow-wrap: break-word;
-    }
-
-    .mainBannerWrapper {
-      position: relative;
-      width: 100%;
-      height: 56rem;
-      border-radius: var(--button-radius);
-      -webkit-border-radius: var(--button-radius);
-      -moz-border-radius: var(--button-radius);
-      -ms-border-radius: var(--button-radius);
-      -o-border-radius: var(--button-radius);
-      overflow: hidden;
-
-      &>img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
     }
 
     .linkContainer {
@@ -150,6 +156,7 @@
       width: 100%;
 
       &>img {
+        position: relative;
         width: 100%;
         height: 20rem;
         object-fit: cover;
@@ -159,8 +166,9 @@
         transition: transform 0.25s ease, box-shadow 0.25s ease;
 
         &:hover {
-          transform: translateY(-2px);
-          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+          transform: scale(1.08) translateY(-4px);
+          box-shadow: 0 14px 28px rgba(15, 23, 42, 0.22);
+          z-index: 2;
         }
       }
     }
@@ -211,9 +219,9 @@
           object-fit: contain;
         }
 
-        &>span {
-          width: 2.8rem;
-          height: 2.8rem;
+        &>span:empty {
+          width: 3rem;
+          height: 3rem;
           display: inline-block;
         }
 
@@ -1236,23 +1244,32 @@
 
 @media screen and (min-width: 0px) and (max-width: 430px) {
   .featureDetailContainer {
-    padding: 1.5rem;
+    padding: 0;
 
-    &>div {
+    .mainBannerWrapper {
+      aspect-ratio: 3 / 2;
+    }
+
+    .bannerVerifiedBadge {
+      top: 1.2rem;
+      left: 1.5rem;
+    }
+
+    .featureDetailBody {
+      padding: 1.5rem;
+    }
+
+    .featureDetailInner {
       gap: 2rem;
 
       &>h2,
       .campaignHeading {
-        font-size: clamp(3.0rem, 7.8vw, 3.4rem);
+        font-size: clamp(2.2rem, 6vw, 2.6rem);
         font-weight: 700;
         line-height: 1.25;
         letter-spacing: -0.02rem;
         word-wrap: break-word;
         overflow-wrap: break-word;
-      }
-
-      .mainBannerWrapper {
-        height: 20rem;
       }
 
       .supporterContainer {
@@ -1285,9 +1302,9 @@
                 object-fit: contain;
               }
 
-              &>span {
-                width: 2.8rem;
-                height: 2.8rem;
+              &>span:empty {
+                width: 3rem;
+                height: 3rem;
                 display: inline-block;
               }
 
@@ -1417,23 +1434,32 @@
 
 @media screen and (min-width: 431px) and (max-width: 1200px) {
   .featureDetailContainer {
-    padding: 1.5rem;
+    padding: 0;
 
-    &>div {
+    .mainBannerWrapper {
+      aspect-ratio: 3 / 2;
+    }
+
+    .bannerVerifiedBadge {
+      top: 1.4rem;
+      left: 1.5rem;
+    }
+
+    .featureDetailBody {
+      padding: 2rem 1.5rem;
+    }
+
+    .featureDetailInner {
       gap: 2rem;
 
       &>h2,
       .campaignHeading {
-        font-size: clamp(3.6rem, 4.5vw, 4.2rem);
+        font-size: clamp(2.6rem, 3.4vw, 3.2rem);
         font-weight: 700;
         line-height: 1.25;
-        letter-spacing: -0.03rem;
+        letter-spacing: -0.025rem;
         word-wrap: break-word;
         overflow-wrap: break-word;
-      }
-
-      .mainBannerWrapper {
-        height: 30rem;
       }
 
       .supporterContainer {
@@ -1461,7 +1487,7 @@
                 height: 5.5rem;
               }
 
-              &>span {
+              &>span:empty {
                 width: 3rem;
                 height: 3rem;
               }

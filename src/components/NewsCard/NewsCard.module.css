@@ -1,5 +1,6 @@
 .newscardItem {
   height: 9.6rem;
+  border-bottom: 0.1rem solid rgba(232, 232, 232, 1);
   display: flex;
   justify-content: space-between;
   align-items: center;

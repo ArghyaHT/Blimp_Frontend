@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import styles from "./EditCampaign.module.css";
 import { DownArrow, UpArrow } from "../../icons";
 import api from "../../api/api";
@@ -14,6 +14,10 @@ import TiptapEditor from "../../components/Tiptap/TiptapEditor";
 import { validateImageQualityAndSafety } from "../../utils/imageValidator";
 import BankSelectDropdown from "../../components/BankFields/BankSelectDropdown";
 import IfscLookupField from "../../components/BankFields/IfscLookupField";
+import {
+  RazorpayPayoutConsent,
+  RazorpayPayoutNotice,
+} from "../../components/BankFields/RazorpayPayoutNotice";
 
 const EditCampaign = () => {
   const navigate = useNavigate();
@@ -263,6 +267,9 @@ const EditCampaign = () => {
   const [bankIfsc, setBankIfsc] = useState(
     edit_campaign_item?.bank_ifsc || safeJsonParse("bankIfsc", "")
   );
+  const [payoutConsent, setPayoutConsent] = useState(false);
+  const [payoutConsentError, setPayoutConsentError] = useState("");
+  const payoutConsentRef = useRef(null);
   const [selectedCampaignImages, setSelectedCampaignImages] = useState(
     edit_campaign_item?.campaignsImages || []
   );
@@ -450,6 +457,22 @@ const EditCampaign = () => {
           style: toastStyle,
         });
       }
+
+      if (!payoutConsent) {
+        const consentMsg =
+          "Please confirm Razorpay payout authorization and accept the Terms & Privacy Policy.";
+        setPayoutConsentError(consentMsg);
+        payoutConsentRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+        payoutConsentRef.current?.focus({ preventScroll: true });
+        return toast.error(consentMsg, {
+          duration: 3000,
+          style: toastStyle,
+        });
+      }
+      setPayoutConsentError("");
     }
 
     try {
@@ -485,6 +508,10 @@ const EditCampaign = () => {
       formData.append("bank_account_name", accountHolderName || "");
       formData.append("bank_account_number", accountNumber || "");
       formData.append("ifsc_code", bankIfsc || "");
+      if (!isDraft && payoutConsent) {
+        formData.append("payout_consent_accepted", "true");
+        formData.append("payout_consent_at", new Date().toISOString());
+      }
 
       // ✅ Append single file
       if (bannerImage?.file) {
@@ -511,8 +538,8 @@ const EditCampaign = () => {
         const successMsg = isDraft
           ? "Draft updated successfully!"
           : isRelaunch
-          ? "Campaign relaunched successfully!"
-          : data.message;
+          ? "Campaign relaunched successfully! Payout disbursements to your saved bank account will be handled via Razorpay."
+          : `${data.message || "Campaign updated successfully!"} Payout disbursements to your saved bank account will be handled via Razorpay.`;
         showSuccessModal(successMsg);
         navigate(isDraft ? "/account/draft-campaigns" : "/account/active-campaigns");
       } else if (data.code === 400) {
@@ -1061,6 +1088,19 @@ const EditCampaign = () => {
               </div> */}
             </div>
 
+            <RazorpayPayoutConsent
+              checked={payoutConsent}
+              onChange={(checked) => {
+                setPayoutConsent(checked);
+                if (checked && payoutConsentError) {
+                  setPayoutConsentError("");
+                }
+              }}
+              error={payoutConsentError}
+              inputRef={payoutConsentRef}
+              contextLabel={isRelaunch ? "relaunch this campaign" : "update this campaign"}
+            />
+
             <div className={styles.stepActionButtons}>
               <button
                 type="button"
@@ -1222,6 +1262,19 @@ const EditCampaign = () => {
               </p>
             </div>
 
+            <RazorpayPayoutConsent
+              checked={payoutConsent}
+              onChange={(checked) => {
+                setPayoutConsent(checked);
+                if (checked && payoutConsentError) {
+                  setPayoutConsentError("");
+                }
+              }}
+              error={payoutConsentError}
+              inputRef={payoutConsentRef}
+              contextLabel={isRelaunch ? "relaunch this campaign" : "update this campaign"}
+            />
+
             <div className={styles.stepActionButtons}>
               <button
                 type="button"
@@ -1264,6 +1317,7 @@ const EditCampaign = () => {
 
         {selectedStep === 8 && (
           <div className={styles.stepperPaymentContainer}>
+            <RazorpayPayoutNotice />
             <div className={styles.paymentFormGroup}>
               <div>
                 <label>Bank Name *</label>
@@ -1303,6 +1357,9 @@ const EditCampaign = () => {
                   value={accountNumber}
                   onChange={(e) => setAccountNumber(e.target.value.replace(/[^0-9]/g, ""))}
                 />
+                <small style={{ color: "#64748b", fontSize: "1.2rem" }}>
+                  Used only to route Razorpay payouts to this beneficiary account.
+                </small>
               </div>
 
               <div>
@@ -1319,6 +1376,19 @@ const EditCampaign = () => {
                 />
               </div>
             </div>
+
+            <RazorpayPayoutConsent
+              checked={payoutConsent}
+              onChange={(checked) => {
+                setPayoutConsent(checked);
+                if (checked && payoutConsentError) {
+                  setPayoutConsentError("");
+                }
+              }}
+              error={payoutConsentError}
+              inputRef={payoutConsentRef}
+              contextLabel={isRelaunch ? "relaunch this campaign" : "update this campaign"}
+            />
 
             <div className={styles.stepActionButtons}>
               <button
@@ -1348,9 +1418,9 @@ const EditCampaign = () => {
                     color="#fff"
                   />
                 ) : isRelaunch ? (
-                  "Relaunch Campaign"
+                  "Verify Bank & Relaunch Campaign"
                 ) : (
-                  "Save Payment & Update Campaign"
+                  "Save Payout Details & Update Campaign"
                 )}
               </button>
             </div>

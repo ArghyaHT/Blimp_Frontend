@@ -562,6 +562,169 @@
         }
 
         /* ------------------------------------
+           RAZORPAY GATEWAY & CONSENT
+        ------------------------------------ */
+
+        .razorpayBox {
+          display: flex;
+          flex-direction: column;
+          gap: 1.2rem;
+          padding: 1.5rem;
+          border-radius: 0.9rem;
+          border: 1px solid #bfdbfe;
+          background: linear-gradient(135deg, #f8fbff 0%, #eff6ff 100%);
+          box-sizing: border-box;
+        }
+
+        .razorpayHeader {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 1rem;
+          flex-wrap: wrap;
+        }
+
+        .razorpayBrand {
+          display: flex;
+          flex-direction: column;
+          gap: 0.35rem;
+        }
+
+        .razorpayPowered {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 1.15rem;
+          font-weight: 600;
+          color: #475569;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+        }
+
+        .razorpayWordmark {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          color: #072654;
+          font-size: 1.9rem;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          font-style: italic;
+        }
+
+        .razorpayLogoIcon {
+          color: #3395ff;
+          font-size: 2rem;
+          flex-shrink: 0;
+        }
+
+        .razorpayDescription {
+          margin: 0;
+          font-size: 1.3rem;
+          line-height: 1.55;
+          color: #334155;
+        }
+
+        .paymentLogosRow {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.7rem;
+        }
+
+        .paymentChip {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.45rem;
+          padding: 0.45rem 0.85rem;
+          border-radius: 0.6rem;
+          background: #ffffff;
+          border: 1px solid #cbd5e1;
+          font-size: 1.15rem;
+          font-weight: 600;
+          color: #1e293b;
+          box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+
+        .gpayIcon {
+          font-size: 1.8rem;
+          color: #4285f4;
+        }
+
+        .phonepeIcon {
+          font-size: 1.5rem;
+          color: #5f259f;
+        }
+
+        .paytmIcon {
+          font-size: 1.9rem;
+          color: #00baf2;
+        }
+
+        .visaIcon {
+          font-size: 1.9rem;
+          color: #1a1f71;
+        }
+
+        .mastercardIcon {
+          font-size: 1.7rem;
+          color: #eb001b;
+        }
+
+        .consentBox {
+          display: flex;
+          flex-direction: column;
+          gap: 0.6rem;
+          padding: 1.2rem 1.4rem;
+          border-radius: 0.8rem;
+          border: 1px solid #e2e8f0;
+          background: #f8fafc;
+        }
+
+        .consentLabel {
+          display: flex;
+          align-items: flex-start;
+          gap: 1rem;
+          cursor: pointer;
+          font-size: 1.25rem;
+          line-height: 1.5;
+          color: #334155;
+          margin: 0;
+
+          & > input[type="checkbox"] {
+            margin-top: 0.25rem;
+            width: 1.7rem;
+            height: 1.7rem;
+            flex-shrink: 0;
+            accent-color: #0284c7;
+            cursor: pointer;
+          }
+        }
+
+        .inlinePolicyBtn {
+          background: none;
+          border: none;
+          padding: 0;
+          color: #0284c7;
+          font: inherit;
+          font-weight: 600;
+          text-decoration: underline;
+          cursor: pointer;
+          display: inline;
+
+          &:hover {
+            color: #0369a1;
+          }
+        }
+
+        p.donateCaption {
+          margin: -0.4rem 0 0;
+          text-align: center;
+          font-size: 1.15rem;
+          color: #64748b;
+        }
+
+        /* ------------------------------------
            DONATE BUTTON
         ------------------------------------ */
 
@@ -1024,9 +1187,45 @@
             }
           }
 
+          .razorpayBox {
+            padding: 1.2rem;
+            gap: 1rem;
+          }
+
+          .razorpayWordmark {
+            font-size: 1.65rem;
+          }
+
+          .razorpayDescription {
+            font-size: 1.2rem;
+          }
+
+          .paymentChip {
+            font-size: 1.05rem;
+            padding: 0.35rem 0.65rem;
+          }
+
+          .consentBox {
+            padding: 1rem;
+          }
+
+          .consentLabel {
+            font-size: 1.15rem;
+          }
+
           .donate_btn {
-            height: 4.7rem;
-            font-size: 1.5rem;
+            height: 4rem;
+            min-height: 0;
+            padding: 0.6rem 1.2rem;
+            font-size: 1.25rem;
+            gap: 0.5rem;
+            text-align: center;
+
+            & > svg {
+              width: 1.3rem;
+              height: 1.3rem;
+              flex-shrink: 0;
+            }
           }
         }
       }
@@ -1078,6 +1277,26 @@
 
           .tip_container {
             padding: 1rem;
+          }
+
+          .paymentChip {
+            font-size: 1rem;
+            padding: 0.3rem 0.55rem;
+          }
+
+          .donate_btn {
+            height: 3.6rem;
+            min-height: 0;
+            padding: 0.5rem 0.9rem;
+            font-size: 1.12rem;
+            letter-spacing: 0.02rem;
+            gap: 0.45rem;
+            white-space: nowrap;
+
+            & > svg {
+              width: 1.2rem;
+              height: 1.2rem;
+            }
           }
         }
       }

@@ -2,7 +2,7 @@ import React from "react";
 import style from "./NewsCard.module.css";
 import { useNavigate } from "react-router-dom";
 
-const NewsCard = ({ index, articleItem }) => {
+const NewsCard = ({ articleItem, isLast = false }) => {
   const navigate = useNavigate();
   const time = articleItem?.createdAt.split("T")[1].split(".")[0];
 
@@ -14,9 +14,7 @@ const NewsCard = ({ index, articleItem }) => {
           state: articleItem,
         });
       }}
-      style={{
-        borderTop: index === 0 ? "none" : "0.1rem solid rgba(232, 232, 232, 1)",
-      }}
+      style={isLast ? { borderBottom: "none" } : undefined}
       className={style.newscardItem}
     >
       <div>

@@ -183,6 +183,33 @@ const Hero = () => {
     };
   }, [selectedCarousel]);
 
+  const featuredCampaign = latestCampaigns?.data?.data?.latestCampaigns?.[0];
+
+  const navigateToFeaturedCampaign = (e) => {
+    e?.stopPropagation();
+    if (!featuredCampaign) return;
+    window.scrollTo(0, 0);
+    navigate(`/campaign/${featuredCampaign.slug || featuredCampaign.id}`, {
+      state: featuredCampaign,
+    });
+  };
+
+  const featuredDescription = (() => {
+    const raw = featuredCampaign?.description || "";
+    const plain = convert(
+      raw.replace(/\\n/g, "\n").replace(/^"(.*)"$/, "$1"),
+      options
+    )
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n{2,}/g, "\n")
+      .trim();
+    if (!plain) return "";
+    if (plain.length <= 600) return plain;
+    const cut = plain.slice(0, 600);
+    const lastSpace = cut.lastIndexOf(" ");
+    return `${(lastSpace > 400 ? cut.slice(0, lastSpace) : cut).trim()}...`;
+  })();
+
   const workDetails = [
     {
       id: 1,
@@ -365,14 +392,7 @@ const Hero = () => {
           <h2>the latest</h2>
           <div
             className={style.latestCardContainer}
-            onClick={() => {
-              if (latestCampaigns?.data?.data?.latestCampaigns?.[0]) {
-                window.scrollTo(0, 0);
-                navigate(`/campaign/${latestCampaigns.data.data.latestCampaigns[0].slug || latestCampaigns.data.data.latestCampaigns[0].id}`, {
-                  state: latestCampaigns.data.data.latestCampaigns[0],
-                });
-              }
-            }}
+            onClick={navigateToFeaturedCampaign}
             role="button"
             tabIndex={0}
           >
@@ -406,94 +426,53 @@ const Hero = () => {
               <>
                 <div
                   className={style.latestImageWrapper}
-                  onClick={() => {
-                    if (latestCampaigns?.data?.data?.latestCampaigns?.[0]) {
-                      window.scrollTo(0, 0);
-                      navigate(`/campaign/${latestCampaigns.data.data.latestCampaigns[0].slug || latestCampaigns.data.data.latestCampaigns[0].id}`, {
-                        state:
-                          latestCampaigns.data.data.latestCampaigns[0],
-                      });
-                    }
-                  }}
+                  onClick={navigateToFeaturedCampaign}
                   role="button"
                   tabIndex={0}
                 >
                   <img
-                    src={
-                      latestCampaigns?.data?.data?.latestCampaigns?.[0]
-                        ?.banner_image || campaignDummy
-                    }
-                    alt={
-                      latestCampaigns?.data?.data?.latestCampaigns?.[0]
-                        ?.campaign_name || ""
-                    }
+                    src={featuredCampaign?.banner_image || campaignDummy}
+                    alt={featuredCampaign?.campaign_name || ""}
                   />
-                  {isVerifiedCampaign(
-                    latestCampaigns?.data?.data?.latestCampaigns?.[0]
-                  ) && <VerifiedBadge />}
+                  {isVerifiedCampaign(featuredCampaign) && <VerifiedBadge />}
                 </div>
 
                 <div className={style.latestDesktopDetails}>
-                  <h2>
-                    {
-                      latestCampaigns?.data?.data?.latestCampaigns?.[0]
-                        ?.campaign_name
-                    }
-                  </h2>
-                  <div style={{ whiteSpace: "pre-wrap" }}>
-                    <p>
-                      {convert(
-                        latestCampaigns?.data?.data?.latestCampaigns?.[0]?.description
-                          ?.replace(/\\n/g, "")
-                          ?.replace(/^"(.*)"$/, "$1")
-                          ?.slice(0, 500)
-                          .trim(),
-                        options,
-                      )}{" "}
-                      {"..."}
-                    </p>
+                  <div className={style.latestHeaderGroup}>
+                    <h2>{featuredCampaign?.campaign_name}</h2>
+                    <div className={style.latestExcerptGroup}>
+                      <p className={style.latestDescription}>
+                        {featuredDescription}
+                      </p>
+                      <button
+                        type="button"
+                        className={style.readMoreLink}
+                        onClick={navigateToFeaturedCampaign}
+                      >
+                        Read more &rarr;
+                      </button>
+                    </div>
                   </div>
 
-                  <ProgressBar
-                    raisedAmount={
-                      latestCampaigns?.data?.data?.latestCampaigns?.[0]
-                        ?.raisedAmount
-                    }
-                    targetAmount={
-                      latestCampaigns?.data?.data?.latestCampaigns?.[0]
-                        ?.targetAmount
-                    }
-                    percentageAchieved={
-                      latestCampaigns?.data?.data?.latestCampaigns?.[0]
-                        ?.percentageAchieved
-                    }
-                    donationCount={
-                      latestCampaigns?.data?.data?.latestCampaigns?.[0]
-                        ?.donationInfo?.length
-                    }
-                    currency={
-                      latestCampaigns?.data?.data?.latestCampaigns?.[0]?.country
-                        ?.currency
-                    }
-                    symbol={
-                      latestCampaigns?.data?.data?.latestCampaigns?.[0]?.country
-                        ?.symbol
-                    }
-                  />
+                  <div className={style.latestFooterGroup}>
+                    <ProgressBar
+                      raisedAmount={featuredCampaign?.raisedAmount}
+                      targetAmount={featuredCampaign?.targetAmount}
+                      percentageAchieved={featuredCampaign?.percentageAchieved}
+                      donationCount={featuredCampaign?.donationInfo?.length}
+                      currency={featuredCampaign?.country?.currency}
+                      symbol={featuredCampaign?.country?.symbol}
+                    />
 
-                  <div>
-                    <button
-                      className={`${style.latestSupportBtn} btn-3d btn-3d--secondary`}
-                      onClick={() => {
-                        window.scrollTo(0, 0);
-                        navigate(`/campaign/${latestCampaigns?.data?.data?.latestCampaigns?.[0]?.slug || latestCampaigns?.data?.data?.latestCampaigns?.[0]?.id}`, {
-                          state:
-                            latestCampaigns?.data?.data?.latestCampaigns?.[0],
-                        });
-                      }}
-                    >
-                      <span>Support</span>
-                    </button>
+                    <div className={style.latestActionRow}>
+                      <button
+                        type="button"
+                        className={`${style.latestSupportBtn} btn-3d btn-3d--secondary`}
+                        onClick={navigateToFeaturedCampaign}
+                      >
+                        <span>Support</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
               </>
@@ -780,12 +759,12 @@ const Hero = () => {
                   );
                 })
                 : latestArticles?.data?.data?.nextArticles?.map(
-                  (item, index) => {
+                  (item, index, arr) => {
                     return (
                       <NewsCard
-                        index={index}
                         key={item.id}
                         articleItem={item}
+                        isLast={index === arr.length - 1}
                       />
                     );
                   },

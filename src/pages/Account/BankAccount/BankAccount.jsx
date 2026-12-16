@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../../context/AuthContext'
 import api from '../../../api/api'
 import styles from './BankAccount.module.css'
@@ -7,12 +7,19 @@ import { toastStyle } from '../../../utils/toastStyles'
 import { showSuccessModal } from '../../../utils/successModal'
 import BankSelectDropdown from '../../../components/BankFields/BankSelectDropdown'
 import IfscLookupField from '../../../components/BankFields/IfscLookupField'
+import {
+  RazorpayPayoutConsent,
+  RazorpayPayoutNotice,
+} from '../../../components/BankFields/RazorpayPayoutNotice'
 
 const BankAccount = () => {
   const { user, userId } = useAuth()
   const [isEditing, setIsEditing] = useState(false)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [payoutConsent, setPayoutConsent] = useState(false)
+  const [payoutConsentError, setPayoutConsentError] = useState('')
+  const payoutConsentRef = useRef(null)
 
   const [formData, setFormData] = useState({
     bankName: '',
@@ -72,6 +79,16 @@ const BankAccount = () => {
       toast.error('User not logged in', { style: toastStyle })
       return
     }
+    if (!payoutConsent) {
+      const consentMsg =
+        'Please confirm Razorpay payout authorization and accept the Terms & Privacy Policy.'
+      setPayoutConsentError(consentMsg)
+      payoutConsentRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      payoutConsentRef.current?.focus({ preventScroll: true })
+      toast.error(consentMsg, { style: toastStyle })
+      return
+    }
+    setPayoutConsentError('')
 
     setSaving(true)
     try {
@@ -82,12 +99,16 @@ const BankAccount = () => {
         bankAccountNumber: formData.accountNumber,
         bankIFSCCode: formData.ifsc,
         bankAddress: formData.address,
+        payout_consent_accepted: 'true',
+        payout_consent_at: new Date().toISOString(),
       }
 
       const { data } = await api.post('/add-bank-info', payload)
 
       if (data?.code === 200 || data?.code === 201) {
-        showSuccessModal(data?.message || 'Bank details updated successfully!')
+        showSuccessModal(
+          `${data?.message || 'Bank details updated successfully!'} Future campaign payouts to this account will be handled via Razorpay.`
+        )
         localStorage.setItem('bankName', formData.bankName)
         localStorage.setItem('accountHolderName', formData.accountHolderName)
         localStorage.setItem('accountNumber', formData.accountNumber)
@@ -118,11 +139,17 @@ const BankAccount = () => {
         <span></span>
         <button
           type="button"
-          onClick={() => setIsEditing((prev) => !prev)}
+          onClick={() => {
+            setIsEditing((prev) => !prev)
+            setPayoutConsent(false)
+            setPayoutConsentError('')
+          }}
         >
           {isEditing ? 'Cancel' : 'Change Bank Account'}
         </button>
       </div>
+
+      <RazorpayPayoutNotice />
 
       <form onSubmit={handleSave}>
         <div>
@@ -200,9 +227,23 @@ const BankAccount = () => {
         </div>
 
         {isEditing && (
-          <button type="submit" disabled={saving || loading}>
-            {saving ? 'Updating...' : 'Update'}
-          </button>
+          <>
+            <RazorpayPayoutConsent
+              checked={payoutConsent}
+              onChange={(checked) => {
+                setPayoutConsent(checked)
+                if (checked && payoutConsentError) {
+                  setPayoutConsentError('')
+                }
+              }}
+              error={payoutConsentError}
+              inputRef={payoutConsentRef}
+              contextLabel="save these bank payout details"
+            />
+            <button type="submit" disabled={saving || loading}>
+              {saving ? 'Updating...' : 'Update'}
+            </button>
+          </>
         )}
       </form>
     </div>

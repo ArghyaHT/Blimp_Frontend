@@ -499,6 +499,8 @@ function MenuBar({ editor, onOpenAiModal }) {
   );
 }
 
+import { isDefaultEditorContent } from "./editorDefaults";
+
 const TiptapEditor = ({
   selectedCampaingDescription,
   setSelectedCampaignDescription,
@@ -513,6 +515,13 @@ const TiptapEditor = ({
   const editor = useEditor({
     extensions,
     content: selectedCampaingDescription || "",
+    onFocus({ editor }) {
+      if (isDefaultEditorContent(editor.getHTML())) {
+        editor.commands.clearContent(true);
+        editor.commands.focus("start");
+        setSelectedCampaignDescription("<p></p>");
+      }
+    },
     onUpdate({ editor }) {
       const html = editor.getHTML();
       setSelectedCampaignDescription(html);
@@ -523,7 +532,12 @@ const TiptapEditor = ({
   useEffect(() => {
     if (editor && selectedCampaingDescription !== undefined) {
       const current = editor.getHTML();
-      if (current !== selectedCampaingDescription && selectedCampaingDescription !== "") {
+      if (selectedCampaingDescription === "" && !editor.isEmpty) {
+        editor.commands.clearContent(false);
+      } else if (
+        current !== selectedCampaingDescription &&
+        selectedCampaingDescription !== ""
+      ) {
         editor.commands.setContent(selectedCampaingDescription);
       }
     }

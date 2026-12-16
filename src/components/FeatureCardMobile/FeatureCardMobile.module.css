@@ -84,11 +84,11 @@
 }
 
 .location p {
-  font-size: var(--font-vsmall);
-  color: var(--text-secondary, #64748b);
+  font-size: 1.2rem;
+  color: #334155 !important;
   margin: 0;
   line-height: 1.2;
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .progressSection {

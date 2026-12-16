@@ -81,8 +81,8 @@ const PrivacyModal = () => {
                 onClick={() => openFullNotice("cookies")}
               >
                 <svg
-                  width="20"
-                  height="20"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -108,8 +108,8 @@ const PrivacyModal = () => {
                 onClick={() => openFullNotice("privacy")}
               >
                 <svg
-                  width="20"
-                  height="20"
+                  width="14"
+                  height="14"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -213,7 +213,7 @@ const PrivacyModal = () => {
             <div className={style.fullModalFooter}>
               <button
                 className="glossy-btn"
-                style={{ paddingInline: "3rem", height: "4rem" }}
+                style={{ paddingInline: "2.2rem", height: "3.4rem", fontSize: "1.35rem" }}
                 onClick={() => setShowFullPolicyModal(false)}
               >
                 Close

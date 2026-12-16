@@ -1,7 +1,17 @@
 export const isVerifiedCampaign = (item) => {
   if (!item) return false;
-  // If explicitly unapproved (0) or rejected (2) or explicitly unverified (0)
-  if (item.is_approved === 0 || item.is_approved === 2 || item.is_verified === 0) {
+  // If explicitly unapproved (0), rejected (2), or explicitly unverified (0/false)
+  const approved = item.is_approved;
+  const verified = item.is_verified;
+  if (
+    approved === 0 ||
+    approved === "0" ||
+    approved === 2 ||
+    approved === "2" ||
+    verified === 0 ||
+    verified === "0" ||
+    verified === false
+  ) {
     return false;
   }
   return true;

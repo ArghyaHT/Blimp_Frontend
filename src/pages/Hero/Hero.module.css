@@ -120,6 +120,7 @@
       background-color: var(--bg-primary);
 
       display: flex;
+      align-items: stretch;
       gap: 6rem;
       cursor: pointer;
 
@@ -141,19 +142,77 @@
 
       .latestDesktopDetails {
         width: 50%;
+        height: 50rem;
         display: flex;
         flex-direction: column;
-        gap: 4rem;
+        justify-content: space-between;
+        gap: 1.4rem;
+        padding: 0 0 0.7rem 0.6rem;
 
-        &>h2 {
-          font-size: var(--header-large);
+        .latestHeaderGroup {
+          display: flex;
+          flex-direction: column;
+          gap: 1.1rem;
+          min-height: 0;
+
+          &>h2 {
+            font-size: clamp(2.6rem, 2.5vw, 3.6rem);
+            line-height: 1.2;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+          }
         }
 
-        &>p {
+        .latestExcerptGroup {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 0.8rem;
+        }
+
+        .latestDescription {
           font-size: var(--font-medium);
+          line-height: 1.5;
+          color: var(--text-secondary, rgba(0, 0, 0, 0.7)) !important;
+          margin: 0;
+          white-space: pre-line;
+          display: -webkit-box;
+          -webkit-line-clamp: 8;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
         }
 
-        &>div:nth-last-child(1) {
+        .readMoreLink {
+          background: none;
+          border: none;
+          padding: 0;
+          font-size: var(--font-medium);
+          font-weight: 600;
+          color: #009ec2;
+          cursor: pointer;
+          display: inline-flex;
+          align-items: center;
+          gap: 0.4rem;
+          transition: color 0.2s ease;
+
+          &:hover {
+            color: #007fa0;
+            text-decoration: underline;
+          }
+        }
+
+        .latestFooterGroup {
+          display: flex;
+          flex-direction: column;
+          gap: 1.8rem;
+          width: 100%;
+          flex-shrink: 0;
+        }
+
+        .latestActionRow {
           display: flex;
           align-items: center;
           width: 100%;

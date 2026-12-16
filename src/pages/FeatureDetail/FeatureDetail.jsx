@@ -12,9 +12,7 @@ import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
 import { showSuccessModal } from "../../utils/successModal";
 
-import FirstMedal from "../../assets/medal1st.png";
-import SecondMedal from "../../assets/medal2nd.png";
-import ThirdMedal from "../../assets/medal3rd.png";
+import RankMedal from "../../components/RankMedal/RankMedal";
 import BlogCard from "../../components/BlogCard/BlogCard";
 import ProgressBar from "../../components/ProgressBar/ProgressBar";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -437,23 +435,30 @@ const FeatureDetail = () => {
   return (
     <main>
       <section className={style.featureDetailContainer}>
-        <div>
-          {featureItemDetail?.loading ? (
-            <Skeleton variant="rectangular" width={"100%"} height={"4.5rem"} />
-          ) : (
-            <h2 className={style.campaignHeading}>{featureItemDetail?.data?.data?.campaign_name}</h2>
-          )}
+        {featureItemDetail?.loading ? (
+          <Skeleton
+            variant="rectangular"
+            width={"100%"}
+            sx={{ aspectRatio: "3 / 2", height: "auto" }}
+          />
+        ) : (
+          <div className={style.mainBannerWrapper}>
+            <img src={featureItemDetail?.data?.data?.banner_image} alt="" />
+            {isVerifiedCampaign(campaign) && (
+              <VerifiedBadge className={style.bannerVerifiedBadge} />
+            )}
+          </div>
+        )}
 
-          {featureItemDetail?.loading ? (
-            <Skeleton variant="rectangular" width={"100%"} height={"56rem"} />
-          ) : (
-            <div className={style.mainBannerWrapper}>
-              <img src={featureItemDetail?.data?.data?.banner_image} alt="" />
-              {isVerifiedCampaign(campaign) && <VerifiedBadge />}
-            </div>
-          )}
+        <div className={style.featureDetailBody}>
+          <div className={style.featureDetailInner}>
+            {featureItemDetail?.loading ? (
+              <Skeleton variant="rectangular" width={"100%"} height={"4.5rem"} />
+            ) : (
+              <h2 className={style.campaignHeading}>{featureItemDetail?.data?.data?.campaign_name}</h2>
+            )}
 
-          <div className={style.donationContainer}>
+            <div className={style.donationContainer}>
             {featureItemDetail?.loading ? (
               <Skeleton variant="rectangular" width={"100%"} height={"4rem"} />
             ) : (
@@ -768,17 +773,13 @@ const FeatureDetail = () => {
                     return (
                       <div key={item.id || index} className={style.supporterItem}>
                         <div>
-                          {isTopThreeOnPage1 && index === 0 ? (
-                            <img src={FirstMedal} alt="Gold Medal" />
-                          ) : isTopThreeOnPage1 && index === 1 ? (
-                            <img src={SecondMedal} alt="Silver Medal" />
-                          ) : isTopThreeOnPage1 && index === 2 ? (
-                            <img src={ThirdMedal} alt="Bronze Medal" />
+                          {isTopThreeOnPage1 && index < 3 ? (
+                            <RankMedal rank={index + 1} />
                           ) : (
                             <span></span>
                           )}
 
-                          <div>
+                          <div className="notranslate">
                             <h2>
                               {item.is_anonymous
                                 ? "A"
@@ -828,8 +829,9 @@ const FeatureDetail = () => {
                   <p>No supporters yet for this campaign.</p>
                 </div>
               )}
-            </div>
-          )}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 

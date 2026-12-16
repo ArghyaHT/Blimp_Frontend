@@ -8,9 +8,7 @@ import {
 } from "../../icons";
 import moment from "moment";
 
-import FirstMedal from "../../assets/medal1st.png";
-import SecondMedal from "../../assets/medal2nd.png";
-import ThirdMedal from "../../assets/medal3rd.png";
+import RankMedal from "../../components/RankMedal/RankMedal";
 import BlogCard from "../../components/BlogCard/BlogCard";
 import ProgressBar from "../../components/ProgressBar/ProgressBar";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -450,17 +448,13 @@ const Cause = () => {
                     return (
                       <div key={item.id} className={style.supporterItem}>
                         <div>
-                          {index === 0 ? (
-                            <img src={FirstMedal} alt="" />
-                          ) : index === 1 ? (
-                            <img src={SecondMedal} alt="" />
-                          ) : index === 2 ? (
-                            <img src={ThirdMedal} alt="" />
+                          {index < 3 ? (
+                            <RankMedal rank={index + 1} />
                           ) : (
                             <span></span>
                           )}
 
-                          <div>
+                          <div className="notranslate">
                             <h2>
                               {item.is_anonymous
                                 ? "A"

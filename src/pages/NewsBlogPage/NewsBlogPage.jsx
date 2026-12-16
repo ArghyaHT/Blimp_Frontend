@@ -87,9 +87,13 @@ const NewsBlogPage = () => {
                     />
                   );
                 })
-              : latestArticles?.data?.data?.nextArticles?.map((item, index) => {
+              : latestArticles?.data?.data?.nextArticles?.map((item, index, arr) => {
                   return (
-                    <NewsCard index={index} key={item.id} articleItem={item} />
+                    <NewsCard
+                      key={item.id}
+                      articleItem={item}
+                      isLast={index === arr.length - 1}
+                    />
                   );
                 })}
             <button>view more</button>

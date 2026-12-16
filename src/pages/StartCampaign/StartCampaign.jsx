@@ -11,11 +11,19 @@ import { showSuccessModal } from "../../utils/successModal";
 import { set, get, del } from "idb-keyval";
 import { useNavigate } from "react-router-dom";
 import TiptapEditor from "../../components/Tiptap/TiptapEditor";
+import {
+  DEFAULT_EDITOR_CONTENT,
+  isDefaultEditorContent,
+} from "../../components/Tiptap/editorDefaults";
 import { PhoneInput } from "react-international-phone";
 import { PhoneNumberUtil } from "google-libphonenumber";
 import { validateImageQualityAndSafety } from "../../utils/imageValidator";
 import BankSelectDropdown from "../../components/BankFields/BankSelectDropdown";
 import IfscLookupField from "../../components/BankFields/IfscLookupField";
+import {
+  RazorpayPayoutConsent,
+  RazorpayPayoutNotice,
+} from "../../components/BankFields/RazorpayPayoutNotice";
 
 const StartCampaign = () => {
   const navigate = useNavigate();
@@ -206,43 +214,7 @@ const StartCampaign = () => {
     useState(parseCampaignType);
   const [selectedCampaingDescription, setSelectedCampaignDescription] =
     useState(
-      parseSelectedCampaingDescription ||
-      `
-      <h2 style="text-align:center;">Welcome to the blimp editor 👋</h2>
-
-      <p>
-        Type anything you want and style it however you like ✨.
-        You can format your text using the toolbar above.
-      </p>
-
-      <p>
-        Try using <strong>Bold</strong>, <em>Italic</em>, <u>Underline</u>, or
-        <s>Strikethrough</s>.
-        You can also change <span style="text-align:center; display:block;"><strong>alignment</strong></span>.
-      </p>
-
-      <h3>Features you can use:</h3>
-      <ul>
-        <li>Bold, Italic, Underline, Strike</li>
-        <li>Left / Center / Right / Justify alignment</li>
-        <li>Bullet and Numbered Lists</li>
-        <li>Quotes</li>
-      </ul>
-
-      <p>Here's a quick example list:</p>
-      <ul>
-        <li>First bullet item</li>
-        <li>Second bullet item</li>
-      </ul>
-
-      <blockquote>
-        “Writing is the painting of the voice.” — Voltaire
-      </blockquote>
-
-      <p>
-        Start editing this text to begin!
-      </p>
-    `
+      parseSelectedCampaingDescription || DEFAULT_EDITOR_CONTENT
     );
   const [beneficiaryDetail, setBeneficiaryDetail] = useState(
     parseBeneficiaryDetail
@@ -254,6 +226,9 @@ const StartCampaign = () => {
   );
   const [accountNumber, setAccountNumber] = useState(parseAccountNumber);
   const [bankIfsc, setBankIfsc] = useState(parseBankIfsc);
+  const [payoutConsent, setPayoutConsent] = useState(false);
+  const [payoutConsentError, setPayoutConsentError] = useState("");
+  const payoutConsentRef = useRef(null);
   const [selectedCampaignImages, setSelectedCampaignImages] = useState([]);
   const [bannerImage, setBannerImage] = useState("");
 
@@ -430,7 +405,11 @@ const StartCampaign = () => {
         });
       }
 
-      if (selectedCampaingDescription === "<p></p>") {
+      if (
+        !selectedCampaingDescription ||
+        selectedCampaingDescription === "<p></p>" ||
+        isDefaultEditorContent(selectedCampaingDescription)
+      ) {
         return toast.error("Campaign description is required", {
           duration: 3000,
           style: toastStyle,
@@ -471,6 +450,22 @@ const StartCampaign = () => {
           style: toastStyle,
         });
       }
+
+      if (!payoutConsent) {
+        const consentMsg =
+          "Please confirm Razorpay payout authorization and accept the Terms & Privacy Policy.";
+        setPayoutConsentError(consentMsg);
+        payoutConsentRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        });
+        payoutConsentRef.current?.focus({ preventScroll: true });
+        return toast.error(consentMsg, {
+          duration: 3000,
+          style: toastStyle,
+        });
+      }
+      setPayoutConsentError("");
     }
 
     try {
@@ -508,6 +503,10 @@ const StartCampaign = () => {
       formData.append("bank_account_name", accountHolderName || "");
       formData.append("bank_account_number", accountNumber || "");
       formData.append("ifsc_code", bankIfsc || "");
+      if (!isDraft && payoutConsent) {
+        formData.append("payout_consent_accepted", "true");
+        formData.append("payout_consent_at", new Date().toISOString());
+      }
 
       // ✅ Append single file
       if (bannerImage?.file) {
@@ -550,7 +549,11 @@ const StartCampaign = () => {
         keysToRemove.forEach((key) => localStorage.removeItem(key));
         await del("bannerImage");
         await del("campaignImages");
-        showSuccessModal(isDraft ? "Campaign saved as draft!" : data.message);
+        showSuccessModal(
+          isDraft
+            ? "Campaign saved as draft!"
+            : `${data.message || "Campaign launched successfully!"} Payout disbursements to your saved bank account will be handled via Razorpay.`
+        );
         navigate(isDraft ? "/account/draft-campaigns" : "/account/active-campaigns");
       } else if (data.code === 400) {
         toast.error(data.message, { duration: 3000, style: toastStyle });
@@ -1694,6 +1697,19 @@ const StartCampaign = () => {
               </p>
             </div>
 
+            <RazorpayPayoutConsent
+              checked={payoutConsent}
+              onChange={(checked) => {
+                setPayoutConsent(checked);
+                if (checked && payoutConsentError) {
+                  setPayoutConsentError("");
+                }
+              }}
+              error={payoutConsentError}
+              inputRef={payoutConsentRef}
+              contextLabel="launch this campaign"
+            />
+
             <div className={styles.stepActionButtons}>
               <button
                 type="button"
@@ -1711,7 +1727,11 @@ const StartCampaign = () => {
               <button
                 className={`${styles.saveContinueBtn} btn-3d btn-3d--primary`}
                 onClick={() => {
-                  if (selectedCampaingDescription === "<p></p>") {
+                  if (
+                    !selectedCampaingDescription ||
+                    selectedCampaingDescription === "<p></p>" ||
+                    isDefaultEditorContent(selectedCampaingDescription)
+                  ) {
                     return toast.error("Campaign description is required", {
                       duration: 3000,
                       style: toastStyle,
@@ -1745,6 +1765,7 @@ const StartCampaign = () => {
         {selectedStep === 8 && (
 
           <div className={styles.stepperPaymentContainer}>
+            <RazorpayPayoutNotice />
             <div className={styles.paymentFormGroup}>
               <div>
                 <label>Bank Name *</label>
@@ -1797,6 +1818,9 @@ const StartCampaign = () => {
                     localStorage.setItem("accountNumber", JSON.stringify(val));
                   }}
                 />
+                <small style={{ color: "#64748b", fontSize: "1.2rem" }}>
+                  Used only to route Razorpay payouts to this beneficiary account.
+                </small>
               </div>
 
               <div>
@@ -1822,6 +1846,19 @@ const StartCampaign = () => {
                 />
               </div>
             </div>
+
+            <RazorpayPayoutConsent
+              checked={payoutConsent}
+              onChange={(checked) => {
+                setPayoutConsent(checked);
+                if (checked && payoutConsentError) {
+                  setPayoutConsentError("");
+                }
+              }}
+              error={payoutConsentError}
+              inputRef={payoutConsentRef}
+              contextLabel="launch this campaign"
+            />
 
             <div className={styles.stepActionButtons}>
               {/* <button
@@ -1851,7 +1888,7 @@ const StartCampaign = () => {
                     color="#fff"
                   />
                 ) : (
-                  "Save Payment & Launch Campaign"
+                  "Verify Bank & Launch Campaign"
                 )}
               </button>
             </div>

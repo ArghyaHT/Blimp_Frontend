@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import styles from "./Footer.module.css";
 import blimpLogo from "../../assets/BlimpLogo1.png";
 import { FacebookIcon, InstagramIcon, TwitterXIcon } from "../../icons";
@@ -8,10 +9,22 @@ import { showSuccessModal } from "../../utils/successModal";
 import api from "../../api/api";
 import { ClipLoader } from "react-spinners";
 import { useAuth } from "../../context/AuthContext";
+import {
+  GOOGLE_INCLUDED_LANGUAGES,
+  INDIAN_LANGUAGES,
+  getSavedLanguageCode,
+  setGoogleTranslateCookie,
+} from "../../utils/indianLanguages";
 
 const Footer = () => {
-  const { user, isAuthenticated } = useAuth();
+  const { user } = useAuth();
   const [isSubscribed, setIsSubscribed] = useState(false);
+  const [selectedLang, setSelectedLang] = useState(() => getSavedLanguageCode());
+  const [langMenuOpen, setLangMenuOpen] = useState(false);
+  const [langSearch, setLangSearch] = useState("");
+  const langDropdownRef = useRef(null);
+  const langSearchInputRef = useRef(null);
+  const pendingLangRef = useRef(null);
 
   const menus = [
     {
@@ -59,6 +72,156 @@ const Footer = () => {
       }
     }
   }, [user]);
+
+  const applyGoogleLanguage = (langCode) => {
+    const combo = document.querySelector(".goog-te-combo");
+    if (!combo) return false;
+
+    const targetValue = langCode === "en" ? "en" : langCode;
+    const hasOption = Array.from(combo.options).some(
+      (opt) => opt.value === targetValue
+    );
+
+    if (langCode === "en" && !hasOption) {
+      combo.value = "";
+      combo.dispatchEvent(new Event("change", { bubbles: true }));
+      return true;
+    }
+
+    if (!hasOption) return false;
+    combo.value = targetValue;
+    combo.dispatchEvent(new Event("change", { bubbles: true }));
+    return true;
+  };
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const initTranslate = () => {
+      const mountEl = document.getElementById("google_translate_element");
+      if (!mountEl || !window.google?.translate?.TranslateElement) return;
+      if (mountEl.childElementCount === 0) {
+        new window.google.translate.TranslateElement(
+          {
+            pageLanguage: "en",
+            includedLanguages: GOOGLE_INCLUDED_LANGUAGES,
+            autoDisplay: false,
+          },
+          "google_translate_element"
+        );
+      }
+
+      const target = pendingLangRef.current;
+      if (target) {
+        window.setTimeout(() => {
+          if (applyGoogleLanguage(target)) {
+            pendingLangRef.current = null;
+          }
+        }, 250);
+      }
+    };
+
+    window.googleTranslateElementInit = initTranslate;
+
+    if (window.google?.translate?.TranslateElement) {
+      initTranslate();
+      return;
+    }
+
+    const existingScript = document.getElementById("google-translate-script");
+    if (!existingScript) {
+      const script = document.createElement("script");
+      script.id = "google-translate-script";
+      script.src =
+        "https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit";
+      script.async = true;
+      document.body.appendChild(script);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!langMenuOpen) return;
+
+    const handleClickOutside = (event) => {
+      if (
+        langDropdownRef.current &&
+        !langDropdownRef.current.contains(event.target)
+      ) {
+        setLangMenuOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        setLangMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    window.addEventListener("keydown", handleKeyDown);
+    langSearchInputRef.current?.focus();
+
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [langMenuOpen]);
+
+  const currentLanguage = useMemo(
+    () =>
+      INDIAN_LANGUAGES.find((lang) => lang.code === selectedLang) ||
+      INDIAN_LANGUAGES[0],
+    [selectedLang]
+  );
+
+  const filteredLanguages = useMemo(() => {
+    const query = langSearch.trim().toLowerCase();
+    if (!query) return INDIAN_LANGUAGES;
+    return INDIAN_LANGUAGES.filter(
+      (lang) =>
+        lang.name.toLowerCase().includes(query) ||
+        lang.nativeName.toLowerCase().includes(query) ||
+        lang.code.toLowerCase().includes(query)
+    );
+  }, [langSearch]);
+
+  const handleSelectLanguage = (langCode) => {
+    setSelectedLang(langCode);
+    setLangMenuOpen(false);
+    setLangSearch("");
+
+    try {
+      localStorage.setItem("blimpLanguage", langCode);
+    } catch {
+      // ignore storage errors
+    }
+    setGoogleTranslateCookie(langCode);
+
+    if (applyGoogleLanguage(langCode)) {
+      if (langCode === "en") {
+        // Ensure original English text is restored cleanly if still marked translated
+        window.setTimeout(() => {
+          if (document.documentElement.classList.contains("translated-ltr")) {
+            window.location.reload();
+          }
+        }, 250);
+      }
+      return;
+    }
+
+    pendingLangRef.current = langCode;
+    let attempts = 0;
+    const pollId = window.setInterval(() => {
+      attempts += 1;
+      if (applyGoogleLanguage(langCode)) {
+        pendingLangRef.current = null;
+        window.clearInterval(pollId);
+      } else if (attempts >= 15) {
+        window.clearInterval(pollId);
+        window.location.reload();
+      }
+    }, 200);
+  };
 
   const handleSubscribe = async () => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -167,24 +330,110 @@ const Footer = () => {
 
             <div className={styles.linkContainer}>
               <div>
-                <button>
-                  <InstagramIcon />
-                </button>
-                <button>
+                <button type="button" aria-label="Facebook">
                   <FacebookIcon />
                 </button>
-                <button>
+                <button type="button" aria-label="X (Twitter)">
                   <TwitterXIcon />
+                </button>
+                <button type="button" aria-label="Instagram">
+                  <InstagramIcon />
                 </button>
               </div>
 
-              <div>
-                <p>Eng</p>
+              <div
+                className={`${styles.languageSelector} notranslate`}
+                ref={langDropdownRef}
+              >
+                <button
+                  type="button"
+                  className={styles.languageBtn}
+                  onClick={() => setLangMenuOpen((prev) => !prev)}
+                  aria-haspopup="listbox"
+                  aria-expanded={langMenuOpen}
+                  aria-label="Select website language"
+                >
+                  <span>{currentLanguage.shortLabel}</span>
+                  <svg
+                    className={`${styles.langChevron} ${
+                      langMenuOpen ? styles.langChevronOpen : ""
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+
+                {langMenuOpen && (
+                  <div
+                    className={styles.languageMenu}
+                    role="listbox"
+                    aria-label="Indian Languages"
+                  >
+                    <div className={styles.langSearchBox}>
+                      <input
+                        ref={langSearchInputRef}
+                        type="text"
+                        placeholder="Search language..."
+                        value={langSearch}
+                        onChange={(e) => setLangSearch(e.target.value)}
+                        className={styles.langSearchInput}
+                      />
+                    </div>
+                    <div className={styles.langOptionsList}>
+                      {filteredLanguages.length > 0 ? (
+                        filteredLanguages.map((lang) => {
+                          const isActive = lang.code === selectedLang;
+                          return (
+                            <button
+                              key={lang.code}
+                              type="button"
+                              role="option"
+                              aria-selected={isActive}
+                              className={`${styles.langOption} ${
+                                isActive ? styles.langOptionActive : ""
+                              }`}
+                              onClick={() => handleSelectLanguage(lang.code)}
+                            >
+                              <span className={styles.langNames}>
+                                <span className={styles.langEnglish}>
+                                  {lang.name}
+                                </span>
+                                <span className={styles.langNative}>
+                                  {lang.nativeName}
+                                </span>
+                              </span>
+                              {isActive && (
+                                <span className={styles.langCheck}>✓</span>
+                              )}
+                            </button>
+                          );
+                        })
+                      ) : (
+                        <div className={styles.langEmpty}>
+                          No language found
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
+              <div
+                id="google_translate_element"
+                className={styles.hiddenTranslateMount}
+                aria-hidden="true"
+              />
             </div>
           </div>
 
           <i
+            className={styles.disclaimerText}
             style={{
               color: "#fff",
               fontSize: "var(--font-vsmall)",
@@ -217,7 +466,14 @@ const Footer = () => {
           </i>
 
           <div>
-            <img src={blimpLogo} alt="Blimp Company Logo" width={100} />
+            <Link
+              to="/"
+              className={styles.footerLogoLink}
+              aria-label="Go to Home"
+              onClick={() => window.scrollTo(0, 0)}
+            >
+              <img src={blimpLogo} alt="Blimp Company Logo" width={100} />
+            </Link>
           </div>
 
           <div className={styles.menuContainer}>
