@@ -1,4 +1,7 @@
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { DOCUMENT_MAP } from "../../data/legalDocuments";
+import { LegalDocumentSections } from "../../pages/LegalDocument/LegalDocument";
 import style from "./PrivacyModal.module.css";
 
 const PrivacyModal = () => {
@@ -140,85 +143,62 @@ const PrivacyModal = () => {
             className={style.fullModalBox}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className={style.fullModalHeader}>
-              <h2>
-                {modalType === "terms"
-                  ? "Terms of Service"
-                  : modalType === "cookies"
-                  ? "Cookie Policy"
-                  : "Privacy Notice"}
-              </h2>
-              <button
-                className={style.closeBtn}
-                onClick={() => setShowFullPolicyModal(false)}
-              >
-                ✕
-              </button>
-            </div>
+            {(() => {
+              const activeDoc =
+                DOCUMENT_MAP[modalType] || DOCUMENT_MAP.privacy;
+              const pageRoute =
+                modalType === "terms"
+                  ? "/terms-and-conditions"
+                  : modalType === "fee"
+                  ? "/platform-fee"
+                  : "/privacy-policy";
+              return (
+                <>
+                  <div className={style.fullModalHeader}>
+                    <div>
+                      <h2>{activeDoc.title}</h2>
+                      {activeDoc.subtitle && (
+                        <p className={style.modalSubtitle}>{activeDoc.subtitle}</p>
+                      )}
+                    </div>
+                    <button
+                      className={style.closeBtn}
+                      onClick={() => setShowFullPolicyModal(false)}
+                    >
+                      ✕
+                    </button>
+                  </div>
 
-            <div className={style.fullModalBody}>
-              {modalType === "terms" ? (
-                <>
-                  <p>
-                    Welcome to BLIMP. By accessing or using our platform, services,
-                    and features, you agree to be bound by these Terms of Service.
-                  </p>
-                  <h3>1. User Responsibilities</h3>
-                  <p>
-                    You agree to use BLIMP only for lawful crowdfunding, donation,
-                    and fundraising purposes. All campaign information published must
-                    be truthful and accurate.
-                  </p>
-                  <h3>2. Payments & Donations</h3>
-                  <p>
-                    Donations made on BLIMP are voluntary. Payments are processed via
-                    secure third-party payment gateways.
-                  </p>
-                </>
-              ) : modalType === "cookies" ? (
-                <>
-                  <p>
-                    BLIMP uses cookies and tracking technologies to optimize site performance,
-                    personalize user experiences, and analyze traffic.
-                  </p>
-                  <h3>Essential Cookies</h3>
-                  <p>Required for login authentication and navigation functionality.</p>
-                  <h3>Analytics Cookies</h3>
-                  <p>Help us analyze how users interact with campaign pages to improve user experience.</p>
-                </>
-              ) : (
-                <>
-                  <p>
-                    At BLIMP, we respect your privacy and are committed to protecting your personal data.
-                    This Privacy Notice explains how we collect, use, and share information.
-                  </p>
-                  <h3>1. Information We Collect</h3>
-                  <p>
-                    We collect personal information such as your name, email address, payment details, and
-                    campaign history when you register or make a donation.
-                  </p>
-                  <h3>2. How We Use Your Information</h3>
-                  <p>
-                    Your data is used to facilitate campaign donations, process transactions, prevent fraud,
-                    and send important updates about your account.
-                  </p>
-                  <h3>3. Data Protection & Security</h3>
-                  <p>
-                    We implement industry-standard encryption and security measures to protect your information against unauthorized access.
-                  </p>
-                </>
-              )}
-            </div>
+                  <div className={style.fullModalBody}>
+                    <LegalDocumentSections
+                      sections={activeDoc.sections}
+                      bodyClassName={style.modalSectionsWrapper}
+                    />
+                  </div>
 
-            <div className={style.fullModalFooter}>
-              <button
-                className="glossy-btn"
-                style={{ paddingInline: "2.2rem", height: "3.4rem", fontSize: "1.35rem" }}
-                onClick={() => setShowFullPolicyModal(false)}
-              >
-                Close
-              </button>
-            </div>
+                  <div className={style.fullModalFooter}>
+                    <Link
+                      to={pageRoute}
+                      className={style.fullPageLink}
+                      onClick={() => setShowFullPolicyModal(false)}
+                    >
+                      Open Full Page &rarr;
+                    </Link>
+                    <button
+                      className="glossy-btn"
+                      style={{
+                        paddingInline: "2.2rem",
+                        height: "3.4rem",
+                        fontSize: "1.35rem",
+                      }}
+                      onClick={() => setShowFullPolicyModal(false)}
+                    >
+                      Close
+                    </button>
+                  </div>
+                </>
+              );
+            })()}
           </div>
         </div>
       )}

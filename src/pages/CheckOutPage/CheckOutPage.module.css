@@ -587,6 +587,7 @@
         .razorpayBrand {
           display: flex;
           flex-direction: column;
+          align-items: flex-start;
           gap: 0.35rem;
         }
 
@@ -601,21 +602,15 @@
           letter-spacing: 0.04em;
         }
 
-        .razorpayWordmark {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.5rem;
-          color: #072654;
-          font-size: 1.9rem;
-          font-weight: 800;
-          letter-spacing: -0.02em;
-          font-style: italic;
-        }
-
-        .razorpayLogoIcon {
-          color: #3395ff;
-          font-size: 2rem;
-          flex-shrink: 0;
+        .razorpayLogoImg {
+          height: 2.6rem;
+          width: auto;
+          max-width: 100%;
+          align-self: flex-start;
+          object-fit: contain;
+          object-position: left center;
+          display: block;
+          margin-top: 0.2rem;
         }
 
         .razorpayDescription {
@@ -669,6 +664,11 @@
         .mastercardIcon {
           font-size: 1.7rem;
           color: #eb001b;
+        }
+
+        .amexIcon {
+          font-size: 1.7rem;
+          color: #006fcf;
         }
 
         .consentBox {
@@ -1192,8 +1192,8 @@
             gap: 1rem;
           }
 
-          .razorpayWordmark {
-            font-size: 1.65rem;
+          .razorpayLogoImg {
+            height: 2.2rem;
           }
 
           .razorpayDescription {

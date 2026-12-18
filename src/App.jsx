@@ -16,6 +16,8 @@ const Hero = lazy(() => import("./pages/Hero/Hero"));
 const AboutUs = lazy(() => import("./pages/AboutUs/AboutUs"));
 const HowItWorks = lazy(() => import("./pages/Works/Works"));
 const ContactUs = lazy(() => import("./pages/ContactUs/ContactUs"));
+const FAQ = lazy(() => import("./pages/FAQ/FAQ"));
+const LegalDocument = lazy(() => import("./pages/LegalDocument/LegalDocument"));
 const Discover = lazy(() => import("./pages/Discover/Discover"));
 const NewsDetail = lazy(() => import("./pages/NewsDetail/NewsDetail"));
 const FeatureDetail = lazy(() => import("./pages/FeatureDetail/FeatureDetail"));
@@ -109,6 +111,19 @@ const App = () => {
               <Route path="/aboutus" element={<AboutUs />} />
               <Route path="/works" element={<HowItWorks />} />
               <Route path="/contact-us" element={<ContactUs />} />
+              <Route path="/faq" element={<FAQ />} />
+              <Route
+                path="/platform-fee"
+                element={<LegalDocument docKey="fee" />}
+              />
+              <Route
+                path="/terms-and-conditions"
+                element={<LegalDocument docKey="terms" />}
+              />
+              <Route
+                path="/privacy-policy"
+                element={<LegalDocument docKey="privacy" />}
+              />
 
               <Route path="/discover" element={<Discover />} />
 

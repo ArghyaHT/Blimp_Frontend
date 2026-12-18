@@ -1,5 +1,5 @@
 import React from "react";
-import { SiRazorpay } from "react-icons/si";
+import razorpayLogo from "../../assets/razorpayLogo.png";
 import styles from "./RazorpayPayoutNotice.module.css";
 
 /**
@@ -28,10 +28,11 @@ export const RazorpayPayoutNotice = () => {
             </svg>
             Fund Disbursements Handled via
           </span>
-          <div className={styles.razorpayWordmark} aria-label="Razorpay">
-            <SiRazorpay className={styles.razorpayLogoIcon} />
-            <span>Razorpay</span>
-          </div>
+          <img
+            src={razorpayLogo}
+            alt="Razorpay"
+            className={styles.razorpayLogoImg}
+          />
         </div>
         <span className={styles.payoutBadge}>Payouts Only • Never Charged</span>
       </div>
@@ -45,9 +46,22 @@ export const RazorpayPayoutNotice = () => {
         </li>
         <li>
           <strong>Fee &amp; settlement transparency:</strong> Donations collected
-          via Razorpay Checkout are settled after Razorpay payment/payout
-          processing fees and applicable taxes. Optional donor tips go to Blimp
-          and are excluded from campaign payouts.
+          via Razorpay Checkout are settled after disclosed platform commission
+          (where applicable), Razorpay payment/payout processing fees, and
+          applicable taxes. Optional donor tips go to Blimp and are excluded
+          from campaign payouts.{" "}
+          <button
+            type="button"
+            className={styles.policyLinkBtn}
+            onClick={() =>
+              window.dispatchEvent(
+                new CustomEvent("open-privacy-policy", { detail: { type: "fee" } })
+              )
+            }
+          >
+            How BLIMP&apos;s Platform Fee Works
+          </button>
+          .
         </li>
         <li>
           <strong>Verification required:</strong> Valid Account Holder Name,

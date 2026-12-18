@@ -229,10 +229,42 @@
   margin-bottom: 0.2rem;
 }
 
+.fullModalBody li {
+  font-size: 1.25rem;
+  line-height: 1.5;
+  color: #334155;
+}
+
+.modalSubtitle {
+  font-size: 1.15rem;
+  color: #64748b;
+  margin: 0.25rem 0 0;
+  font-weight: 500;
+}
+
+.modalSectionsWrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
 .fullModalFooter {
   padding: 1rem 1.6rem;
   border-top: 1px solid #f1f5f9;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   background: #f8fafc;
+}
+
+.fullPageLink {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #0284c7;
+  text-decoration: none;
+}
+
+.fullPageLink:hover {
+  text-decoration: underline;
 }

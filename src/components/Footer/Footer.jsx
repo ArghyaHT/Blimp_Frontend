@@ -41,7 +41,11 @@ const Footer = () => {
     },
     {
       name: "FAQ",
-      link: "/contact-us",
+      link: "/faq",
+    },
+    {
+      name: "Platform Fee",
+      link: "/platform-fee",
     },
     {
       name: "Terms & Conditions",
@@ -497,9 +501,9 @@ const Footer = () => {
                 );
               }
               return (
-                <a href={item?.link} key={item.name}>
+                <Link to={item?.link} key={item.name}>
                   {item.name}
-                </a>
+                </Link>
               );
             })}
           </div>

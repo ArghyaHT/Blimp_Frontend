@@ -14,13 +14,14 @@ import RangeSlider from "react-range-slider-input";
 import "react-range-slider-input/dist/style.css";
 import Switch from "react-switch";
 import {
+  SiAmericanexpress,
   SiGooglepay,
   SiMastercard,
   SiPaytm,
   SiPhonepe,
-  SiRazorpay,
   SiVisa,
 } from "react-icons/si";
+import razorpayLogo from "../../assets/razorpayLogo.png";
 import { useAuth } from "../../context/AuthContext";
 import api from "../../api/api";
 import { showSuccessModal } from "../../utils/successModal";
@@ -49,7 +50,7 @@ const CheckOutPage = () => {
   const emailRef = useRef(null);
   const consentRef = useRef(null);
 
-  const [value, setValue] = useState([0, 0]);
+  const [value, setValue] = useState([0, 8]);
 
   // ------------------------------------
   // DONATION AMOUNT
@@ -668,12 +669,11 @@ const CheckOutPage = () => {
               </div>
 
               <div>
-                <p>How your payment is distributed</p>
+                <p>Tip our services</p>
                 <p>
-                  Your card is charged {formatCurrency(totalAmount)}. From that,
-                  the campaigner receives the campaign donation after Razorpay's
-                  processing fee is deducted. The optional Blimp tip is excluded
-                  from the campaign payout.
+                  The Blimp doesn&rsquo;t charge a platform fee for organisers.
+                  Only a transaction fee is deducted from each donation. This is
+                  possible through optional donor tips to support The Blimp.
                 </p>
               </div>
 
@@ -696,7 +696,7 @@ const CheckOutPage = () => {
                   style={{
                     position: "absolute",
                     top: "-3.2rem",
-                    left: `calc(${value[1]}% - 1.5rem)`,
+                    left: `clamp(0px, calc(${(value[1] / 50) * 100}% - 1.5rem), calc(100% - 3.8rem))`,
                     background: "black",
                     color: "white",
                     padding: "0.4rem 0.8rem",
@@ -712,7 +712,7 @@ const CheckOutPage = () => {
                 {/* Slider */}
                 <RangeSlider
                   className="single-thumb"
-                  defaultValue={[0, 0]}
+                  defaultValue={[0, 8]}
                   value={value}
                   onInput={(newValue) => {
                     setValue(newValue);
@@ -1023,10 +1023,11 @@ const CheckOutPage = () => {
                       </svg>
                       Payments processed &amp; secured by
                     </span>
-                    <div className={style.razorpayWordmark} aria-label="Razorpay">
-                      <SiRazorpay className={style.razorpayLogoIcon} />
-                      <span>Razorpay</span>
-                    </div>
+                    <img
+                      src={razorpayLogo}
+                      alt="Razorpay"
+                      className={style.razorpayLogoImg}
+                    />
                   </div>
                 </div>
 
@@ -1078,6 +1079,10 @@ const CheckOutPage = () => {
                   <span className={style.paymentChip} title="Mastercard">
                     <SiMastercard className={style.mastercardIcon} />
                     <span>Mastercard</span>
+                  </span>
+                  <span className={style.paymentChip} title="American Express">
+                    <SiAmericanexpress className={style.amexIcon} />
+                    <span>American Express</span>
                   </span>
                   <span className={style.paymentChip}>
                     <span>RuPay • UPI • NetBanking</span>

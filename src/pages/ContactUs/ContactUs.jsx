@@ -1,18 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import style from "./ContactUs.module.css";
 import {
-  AddIcon,
   ClockIcon,
   CrossIcon,
   EmailIcon,
   FacebookIcon,
-  FaqCrossIcon,
   InstagramIcon,
   PhoneIcon,
   TwitterXIcon,
 } from "../../icons";
 import api from "../../api/api";
-import Skeleton from "@mui/material/Skeleton";
 import toast from "react-hot-toast";
 import { toastStyle } from "../../utils/toastStyles";
 import { showSuccessModal } from "../../utils/successModal";
@@ -21,36 +18,6 @@ import { PhoneNumberUtil } from "google-libphonenumber";
 import { PhoneInput } from "react-international-phone";
 
 const ContactUs = () => {
-  const [faqList, setFaqList] = useState({
-    loading: false,
-    error: null,
-    data: {},
-  });
-
-  useEffect(() => {
-    const fetchFaqList = async () => {
-      setFaqList((prev) => ({ ...prev, loading: true, error: null }));
-      try {
-        const { data } = await api.post("/get-faq-list", { language: "en" });
-        if (data.code === 200) {
-          setFaqList({ loading: false, error: null, data });
-        } else if (data.code === 400) {
-          setFaqList({ loading: false, error: data.message, data: {} });
-        }
-      } catch (error) {
-        setFaqList({ loading: false, error: error.message, data: {} });
-      }
-    };
-
-    fetchFaqList();
-  }, []);
-
-  const [selectedFaqItem, setSelectedFaqItem] = useState({
-    question: "",
-    answer: "",
-    id: "",
-  });
-
   const [firstname, setFirstname] = useState("");
   const [lastname, setLastname] = useState("");
   const [email, setEmail] = useState("");
@@ -353,79 +320,6 @@ const ContactUs = () => {
             src="https://www.palestinechronicle.com/wp-content/uploads/2023/06/IMG_3503-scaled.jpg"
             alt=""
           />
-        </div>
-      </section>
-
-      <section className={style.questionContainer}>
-        <div>
-          {/* <div>
-            <h2>Frequently Asked Questions</h2>
-            <p>Connect with the forum:</p>
-            <input type="text" placeholder="Ask away..." />
-          </div> */}
-
-          <h2>Frequently Asked Questions</h2>
-
-          <div>
-            {faqList?.loading
-              ? [0, 1, 2, 3].map((item) => {
-                  return (
-                    <Skeleton
-                      key={item}
-                      variant="rectangular"
-                      height={"8rem"}
-                      sx={{
-                        width: {
-                          xs: "100%", // mobile
-                          sm: "100%", // tablet
-                          md: "100%", // desktop
-                        },
-                        marginBottom: "2rem",
-                      }}
-                    />
-                  );
-                })
-              : faqList?.data?.data?.map((item, index) => (
-                  <React.Fragment key={item.id}>
-                    {selectedFaqItem.id === item.id ? (
-                      <button
-                        className={style.openFaqItem}
-                        onClick={() => setSelectedFaqItem("")}
-                      >
-                        <div>
-                          <h2>{selectedFaqItem?.question}</h2>
-                          <p>{selectedFaqItem?.answer}</p>
-                        </div>
-                        <div>
-                          <FaqCrossIcon size={"1.4rem"} color="#fff" />
-                        </div>
-                      </button>
-                    ) : (
-                      <button
-                        className={style.closeFaqItem}
-                        style={{
-                          borderBottom:
-                            faqList?.data?.data.length - 1 === index
-                              ? "none"
-                              : "0.1rem solid var(--text-primary)",
-                        }}
-                        onClick={() =>
-                          setSelectedFaqItem({
-                            question: item?.question,
-                            answer: item?.answer,
-                            id: item?.id,
-                          })
-                        }
-                      >
-                        <h2>{item?.question}</h2>
-                        <div>
-                          <AddIcon size={"1.4rem"} />
-                        </div>
-                      </button>
-                    )}
-                  </React.Fragment>
-                ))}
-          </div>
         </div>
       </section>
     </main>
