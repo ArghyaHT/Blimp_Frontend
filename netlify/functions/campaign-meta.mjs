@@ -1,4 +1,4 @@
-const API_URL = "https://blimp-final-3k1j.onrender.com/api/v1/auth/view-campaign-history";
+const API_URL = "https://api.blimp.help/api/v1/auth/view-campaign-history";
 
 const escapeHtml = (value = "") => String(value)
   .replaceAll("&", "&amp;")
