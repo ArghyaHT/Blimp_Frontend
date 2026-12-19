@@ -184,6 +184,9 @@ const Hero = () => {
   }, [selectedCarousel]);
 
   const featuredCampaign = latestCampaigns?.data?.data?.latestCampaigns?.[0];
+  const secondaryTopCampaigns = (
+    latestCampaigns?.data?.data?.latestCampaigns || []
+  ).slice(1, 3);
 
   const navigateToFeaturedCampaign = (e) => {
     e?.stopPropagation();
@@ -533,73 +536,47 @@ const Hero = () => {
         </div>
       </section>
 
-      <section className={style.topCampaignsContainer}>
-        <div>
+      {(latestCampaigns?.loading || secondaryTopCampaigns.length > 0) && (
+        <section className={style.topCampaignsContainer}>
           <div>
-            {latestCampaigns?.loading ? (
-              [0, 1].map((item) => {
-                return (
-                  <Skeleton
-                    key={item}
-                    variant="rectangular"
-                    height="40rem"
-                    animation={false}
-                    sx={{
-                      width: {
-                        xs: "100%", // mobile
-                        sm: "100%", // tablet
-                        md: "50%", // desktop
-                      },
-                      bgcolor: "#1e1e1e",
-                    }}
-                  />
-                );
-              })
-            ) : (
-              <>
-                <CampaignCard
-                  bannerImage={
-                    latestCampaigns?.data?.data?.latestCampaigns?.[1]
-                      ?.banner_image
-                  }
-                  description={convert(
-                    latestCampaigns?.data?.data?.latestCampaigns?.[1]?.description
-                      ?.replace(/\\n/g, "")
-                      ?.replace(/^"(.*)"$/, "$1"),
-                    options,
-                  )}
-                  campaignName={
-                    latestCampaigns?.data?.data?.latestCampaigns?.[1]
-                      ?.campaign_name
-                  }
-                  campaignItem={
-                    latestCampaigns?.data?.data?.latestCampaigns?.[1]
-                  }
-                />
-                <CampaignCard
-                  bannerImage={
-                    latestCampaigns?.data?.data?.latestCampaigns?.[2]
-                      ?.banner_image
-                  }
-                  description={convert(
-                    (latestCampaigns?.data?.data?.latestCampaigns?.[2]?.description || "")
-                      ?.replace(/\\n/g, "")
-                      ?.replace(/^"(.*)"$/, "$1"),
-                    options,
-                  )}
-                  campaignName={
-                    latestCampaigns?.data?.data?.latestCampaigns?.[2]
-                      ?.campaign_name
-                  }
-                  campaignItem={
-                    latestCampaigns?.data?.data?.latestCampaigns?.[2]
-                  }
-                />
-              </>
-            )}
+            <div>
+              {latestCampaigns?.loading
+                ? [0, 1].map((item) => {
+                    return (
+                      <Skeleton
+                        key={item}
+                        variant="rectangular"
+                        height="40rem"
+                        animation={false}
+                        sx={{
+                          width: {
+                            xs: "100%", // mobile
+                            sm: "100%", // tablet
+                            md: "50%", // desktop
+                          },
+                          bgcolor: "#1e1e1e",
+                        }}
+                      />
+                    );
+                  })
+                : secondaryTopCampaigns.map((campaign) => (
+                    <CampaignCard
+                      key={campaign.id}
+                      bannerImage={campaign?.banner_image}
+                      description={convert(
+                        (campaign?.description || "")
+                          ?.replace(/\\n/g, "")
+                          ?.replace(/^"(.*)"$/, "$1"),
+                        options,
+                      )}
+                      campaignName={campaign?.campaign_name}
+                      campaignItem={campaign}
+                    />
+                  ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className={style.heroCarouselContainer}>
         <div>
