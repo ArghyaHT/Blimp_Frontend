@@ -3,7 +3,7 @@ import style from "./FeatureCard.module.css";
 import { useNavigate } from "react-router-dom";
 import { PlaceIcon } from "../../icons";
 import ProgressBar from "../ProgressBar/ProgressBar";
-import { isVerifiedCampaign } from "../../utils/campaignUtils";
+import { isVerifiedCampaign, getCampaignPathSegment } from "../../utils/campaignUtils";
 import VerifiedBadge from "../VerifiedBadge/VerifiedBadge";
 import campaignDummy from "../../assets/campaign_dummy.jpeg";
 import { getPublisher } from "../../utils/publisher";
@@ -15,7 +15,7 @@ const FeatureCard = ({ featureItem }) => {
     <div
       onClick={() => {
         window.scrollTo(0, 0);
-        navigate(`/campaign/${featureItem?.slug || featureItem?.id}`, {
+        navigate(`/campaign/${getCampaignPathSegment(featureItem)}`, {
           state: featureItem,
         });
       }}

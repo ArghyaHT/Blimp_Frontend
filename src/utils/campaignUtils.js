@@ -16,3 +16,26 @@ export const isVerifiedCampaign = (item) => {
   }
   return true;
 };
+
+/**
+ * Resolve the URL path segment for a campaign, preferring DB slug,
+ * falling back to a slugified campaign name, and finally the numeric ID.
+ */
+export const getCampaignPathSegment = (item) => {
+  if (!item) return "";
+  const explicitSlug = typeof item.slug === "string" ? item.slug.trim() : "";
+  if (explicitSlug) return explicitSlug;
+
+  const rawName =
+    typeof item.campaign_name === "string" ? item.campaign_name : "";
+  const derivedSlug = rawName
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  if (derivedSlug) return derivedSlug;
+  return item.id ?? "";
+};

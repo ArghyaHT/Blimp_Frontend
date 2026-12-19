@@ -17,7 +17,7 @@ import { convert } from "html-to-text";
 import { Pagination } from "@mui/material";
 import FeatureCardMobile from "../../components/FeatureCardMobile/FeatureCardMobile";
 import VerifiedBadge from "../../components/VerifiedBadge/VerifiedBadge";
-import { isVerifiedCampaign } from "../../utils/campaignUtils";
+import { isVerifiedCampaign, getCampaignPathSegment } from "../../utils/campaignUtils";
 
 import HeroCarouselOne from "../../assets/hero_carousel_one.svg";
 import HeroCarouselTwo from "../../assets/hero_carousel_two.svg";
@@ -189,7 +189,7 @@ const Hero = () => {
     e?.stopPropagation();
     if (!featuredCampaign) return;
     window.scrollTo(0, 0);
-    navigate(`/campaign/${featuredCampaign.slug || featuredCampaign.id}`, {
+    navigate(`/campaign/${getCampaignPathSegment(featuredCampaign)}`, {
       state: featuredCampaign,
     });
   };
@@ -372,7 +372,7 @@ const Hero = () => {
                 onClick={() => {
                   window.scrollTo(0, 0);
                   if (supportCampaigns?.data?.data) {
-                    navigate(`/campaign/${supportCampaigns.data.data.slug || supportCampaigns.data.data.id}`, {
+                    navigate(`/campaign/${getCampaignPathSegment(supportCampaigns.data.data)}`, {
                       state: supportCampaigns.data.data,
                     });
                   } else {
@@ -490,7 +490,7 @@ const Hero = () => {
                   className={`${style.latestSupportBtn} btn-3d btn-3d--secondary`}
                   onClick={() => {
                     window.scrollTo(0, 0);
-                    navigate(`/campaign/${latestCampaigns?.data?.data?.latestCampaigns?.[0]?.slug || latestCampaigns?.data?.data?.latestCampaigns?.[0]?.id}`, {
+                    navigate(`/campaign/${getCampaignPathSegment(latestCampaigns?.data?.data?.latestCampaigns?.[0])}`, {
                       state: latestCampaigns?.data?.data?.latestCampaigns?.[0],
                     });
                   }}

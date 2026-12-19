@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import style from "./FeatureCardMobile.module.css";
 import { useNavigate } from "react-router-dom";
 import { PlaceIcon } from "../../icons";
-import { isVerifiedCampaign } from "../../utils/campaignUtils";
+import { isVerifiedCampaign, getCampaignPathSegment } from "../../utils/campaignUtils";
 import campaignDummy from "../../assets/campaign_dummy.jpeg";
 import { getPublisher } from "../../utils/publisher";
 
@@ -180,7 +180,7 @@ const FeatureCardMobile = ({ featureItem }) => {
       ref={containerRef}
       onClick={() => {
         window.scrollTo(0, 0);
-        navigate(`/campaign/${featureItem?.slug || featureItem?.id}`, {
+        navigate(`/campaign/${getCampaignPathSegment(featureItem)}`, {
           state: featureItem,
         });
       }}

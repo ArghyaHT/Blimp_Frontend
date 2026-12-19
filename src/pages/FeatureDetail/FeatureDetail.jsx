@@ -269,9 +269,19 @@ const FeatureDetail = () => {
             loading: true,
             error: null,
           }));
-          const { data } = await api.post("/view-campaign-history", {
+          let { data } = await api.post("/view-campaign-history", {
             slug: idToUse,
           });
+          if (
+            data.code !== 200 &&
+            featureItem?.id &&
+            String(idToUse) !== String(featureItem.id)
+          ) {
+            const fallbackRes = await api.post("/view-campaign-history", {
+              id: featureItem.id,
+            });
+            data = fallbackRes.data;
+          }
           if (data.code === 200) {
             setFeatureItemDetail({ loading: false, error: null, data });
           } else if (data.code === 400) {

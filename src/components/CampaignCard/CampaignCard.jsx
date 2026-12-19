@@ -2,7 +2,7 @@ import React from "react";
 import styles from "./CampaignCard.module.css";
 import { useNavigate } from "react-router-dom";
 import VerifiedBadge from "../VerifiedBadge/VerifiedBadge";
-import { isVerifiedCampaign } from "../../utils/campaignUtils";
+import { isVerifiedCampaign, getCampaignPathSegment } from "../../utils/campaignUtils";
 import campaignDummy from "../../assets/campaign_dummy.jpeg";
 
 import ProgressBar from "../ProgressBar/ProgressBar";
@@ -15,7 +15,7 @@ const CampaignCard = ({ bannerImage, description, campaignName, campaignItem }) 
       className={styles.campaignCardContainer}
       onClick={() => {
         window.scrollTo(0, 0);
-        navigate(`/campaign/${campaignItem?.slug || campaignItem?.id}`, {
+        navigate(`/campaign/${getCampaignPathSegment(campaignItem)}`, {
           state: campaignItem
         });
       }}

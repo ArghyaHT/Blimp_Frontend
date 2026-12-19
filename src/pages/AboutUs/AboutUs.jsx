@@ -7,6 +7,7 @@ import BlogCard from "../../components/BlogCard/BlogCard";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/api";
 import Skeleton from "@mui/material/Skeleton";
+import { getCampaignPathSegment } from "../../utils/campaignUtils";
 
 const AboutUs = () => {
   const navigate = useNavigate();
@@ -163,7 +164,7 @@ const AboutUs = () => {
                 onClick={() => {
                   window.scrollTo(0, 0);
                   if (topDonatedCampaign) {
-                    navigate(`/campaign/${topDonatedCampaign.slug || topDonatedCampaign.id}`, {
+                    navigate(`/campaign/${getCampaignPathSegment(topDonatedCampaign)}`, {
                       state: topDonatedCampaign,
                     });
                   } else {
