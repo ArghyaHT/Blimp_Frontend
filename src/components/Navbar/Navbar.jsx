@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import style from "./Navbar.module.css";
 import blimpLogoBlack from "../../assets/BlimpLogo1.png";
 import { AccountIcon, MenuIcon, ProfileIcon, SearchIcon } from "../../icons";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 
 const Navbar = () => {
@@ -39,26 +39,26 @@ const Navbar = () => {
       <div>
         <div>
           <div className={style.logoContainer}>
-            <a href="/" aria-label="Go to Home">
+            <Link to="/" aria-label="Go to Home">
               <img
                 src={blimpLogoBlack}
                 alt="Blimp Company Logo"
                 className={style.logo}
               />
-            </a>
+            </Link>
           </div>
 
           <nav className={style.nav} aria-label="Main Navigation">
             <ul>
               {menus.map((item) => (
                 <li key={item.name}>
-                  <a
-                    href={item.url}
+                  <Link
+                    to={item.url}
                     className={`${style.navLink} ${location.pathname === item.url ? style.navLinkActive : ""
                       }`}
                   >
                     {item.name}
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>
