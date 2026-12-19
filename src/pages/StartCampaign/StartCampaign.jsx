@@ -490,8 +490,9 @@ const StartCampaign = () => {
       );
       formData.append("campagin_date", new Date().toISOString().split("T")[0]);
       formData.append("hear_about_blimp", "Online");
-      formData.append("name", selectedName || user?.fullname || "");
-      formData.append("email", selectedEmail || user?.email || "");
+      const campaignerEmail = (selectedEmail || user?.email || "").trim();
+      formData.append("name", (selectedName || user?.fullname || "").trim());
+      formData.append("email", campaignerEmail);
       formData.append("request_for_donor", 1);
       formData.append("team_memeber_name", beneficiaryDetail || "");
       formData.append("is_draft", isDraft ? 1 : 0);
@@ -549,10 +550,17 @@ const StartCampaign = () => {
         keysToRemove.forEach((key) => localStorage.removeItem(key));
         await del("bannerImage");
         await del("campaignImages");
+        const recipientEmail =
+          data?.data?.campaigner_email || selectedEmail || user?.email || "";
+        const emailNote =
+          !isDraft && data?.data?.email_sent && recipientEmail
+            ? ` A confirmation email has been sent to ${recipientEmail}.`
+            : "";
+
         showSuccessModal(
           isDraft
             ? "Campaign saved as draft!"
-            : `${data.message || "Campaign launched successfully!"} Payout disbursements to your saved bank account will be handled via Razorpay.`
+            : `${data.message || "Campaign launched successfully!"} Payout disbursements to your saved bank account will be handled via Razorpay.${emailNote}`
         );
         navigate(isDraft ? "/account/draft-campaigns" : "/account/active-campaigns");
       } else if (data.code === 400) {

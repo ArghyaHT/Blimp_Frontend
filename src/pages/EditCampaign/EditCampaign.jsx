@@ -535,11 +535,17 @@ const EditCampaign = () => {
 
       if (data.code === 200) {
         setEditCampaign({ loading: false, error: null, data });
+        const recipientEmail =
+          data?.data?.campaigner_email || selectedEmail || user?.email || "";
+        const emailNote =
+          !isDraft && data?.data?.email_sent && recipientEmail
+            ? ` A confirmation email has been sent to ${recipientEmail}.`
+            : "";
         const successMsg = isDraft
           ? "Draft updated successfully!"
           : isRelaunch
           ? "Campaign relaunched successfully! Payout disbursements to your saved bank account will be handled via Razorpay."
-          : `${data.message || "Campaign updated successfully!"} Payout disbursements to your saved bank account will be handled via Razorpay.`;
+          : `${data.message || "Campaign updated successfully!"} Payout disbursements to your saved bank account will be handled via Razorpay.${emailNote}`;
         showSuccessModal(successMsg);
         navigate(isDraft ? "/account/draft-campaigns" : "/account/active-campaigns");
       } else if (data.code === 400) {
